@@ -2,15 +2,90 @@ use base64::Engine;
 use base64::engine::general_purpose::STANDARD as BASE64;
 use serenade_form::{Form, FormStatus, UploadedFile};
 use serenade_http::{HttpError, Request, Response};
+use serenade_view::path;
 
 use crate::embed::is_allowed_embed;
 use crate::feed::feed_with_flash;
 use crate::forms::{build_edit_form, build_login_form, build_post_bind_form};
 use crate::html::{admin_login_page, edit_post_page, html_response, redirect};
+use crate::preview;
 use crate::sanitize::{plain_len, sanitize_post_html};
 use crate::search::{index_delete, index_upsert};
 use crate::state::{AppState, MAX_BODY_CHARS, MAX_IMAGE_BYTES, MAX_IMAGE_DATA, is_admin, ui_for};
 use crate::store::NewPost;
+use std::hash::{Hash, Hasher};
+
+pub fn handle_post_image(state: &AppState, request: &Request) -> Result<Response, HttpError> {
+    let id = route_post_id(request)?;
+    let data = state.store.image_data(id);
+    image_response(request, data)
+}
+
+pub fn handle_pending_post_image(
+    state: &AppState,
+    request: &Request,
+) -> Result<Response, HttpError> {
+    if !is_admin(request, &state.admin_token) {
+        return Err(HttpError::not_found("image missing"));
+    }
+    let id = route_post_id(request)?;
+    image_response(request, state.store.pending_image_data(id))
+}
+
+fn image_response(
+    request: &Request,
+    data: rusqlite::Result<Option<String>>,
+) -> Result<Response, HttpError> {
+    let data = data
+        .map_err(|err| {
+            tracing::error!(%err, "read post image");
+            HttpError::failed("Could not load image.")
+        })?
+        .ok_or_else(|| HttpError::not_found("image missing"))?;
+    let (mime, bytes) = decode_image(&data)?;
+    let mut hash = std::collections::hash_map::DefaultHasher::new();
+    bytes.hash(&mut hash);
+    mime.hash(&mut hash);
+    let etag = format!("\"{:x}\"", hash.finish());
+    let response = if request
+        .headers()
+        .get("if-none-match")
+        .is_some_and(|value| value == etag)
+    {
+        Response::new(304)
+    } else {
+        Response::new(200)
+            .with_header("content-type", mime)
+            .with_body(bytes)
+    };
+    Ok(response
+        .with_header("etag", etag)
+        .with_header("cache-control", "no-cache")
+        .with_header("x-content-type-options", "nosniff"))
+}
+
+fn decode_image(data: &str) -> Result<(&str, Vec<u8>), HttpError> {
+    let fail = || {
+        tracing::error!("Invalid stored MyFeed image");
+        HttpError::failed("Invalid stored image.")
+    };
+    if data.len() > MAX_IMAGE_DATA {
+        return Err(fail());
+    }
+    let (prefix, encoded) = data.split_once(";base64,").ok_or_else(fail)?;
+    let mime = prefix.strip_prefix("data:").ok_or_else(fail)?;
+    if !matches!(
+        mime,
+        "image/png" | "image/jpeg" | "image/jpg" | "image/webp" | "image/gif"
+    ) {
+        return Err(fail());
+    }
+    let bytes = BASE64.decode(encoded).map_err(|_| fail())?;
+    if bytes.is_empty() || bytes.len() > MAX_IMAGE_BYTES {
+        return Err(fail());
+    }
+    Ok((mime, bytes))
+}
 
 fn sanitize_image_data(raw: &str) -> Option<String> {
     let raw = raw.trim();
@@ -54,24 +129,24 @@ fn uploaded_image_to_data_url(file: &UploadedFile) -> Result<String, &'static st
     sanitize_image_data(&data).ok_or("Image upload rejected (type or size).")
 }
 
-fn parse_new_post(
+async fn parse_new_post(
     state: &AppState,
     form: &Form,
     existing_image: Option<&str>,
 ) -> Result<NewPost, &'static str> {
     let raw_body = form.get("body").unwrap_or("").trim();
     let body = sanitize_post_html(raw_body);
-    if plain_len(&body) == 0 || plain_len(&body) > MAX_BODY_CHARS {
-        return Err("Post body is required (max 2000 characters).");
-    }
     let embed_raw = form.get("embed_url").unwrap_or("").trim();
-    let embed_url = if embed_raw.is_empty() {
+    let mut embed_url = if embed_raw.is_empty() {
         None
-    } else if is_allowed_embed(embed_raw) {
+    } else if preview::web_url(embed_raw).is_some() {
         Some(embed_raw.to_owned())
     } else {
-        return Err("Media URL must be YouTube, SoundCloud, image, or .mp4.");
+        return Err("Link must be a valid HTTP or HTTPS URL.");
     };
+    if (plain_len(&body) == 0 && embed_url.is_none()) || plain_len(&body) > MAX_BODY_CHARS {
+        return Err("Post text or a link is required (max 2000 characters).");
+    }
     let image_data = if let Some(file) = form.file("image") {
         Some(uploaded_image_to_data_url(file)?)
     } else if let Some(existing) = existing_image {
@@ -90,6 +165,14 @@ fn parse_new_post(
             .next()
             .unwrap_or_else(|| "Life".to_owned())
     };
+    if preview::web_url(embed_raw).is_some_and(|url| url.host_str() == Some("on.soundcloud.com")) {
+        match preview::resolve_soundcloud_short_link(embed_raw).await {
+            Ok(url) => embed_url = Some(url),
+            Err(error) => {
+                tracing::warn!(%error, "SoundCloud short link could not be resolved; retaining clickable link");
+            }
+        }
+    }
     Ok(NewPost {
         body,
         embed_url,
@@ -98,18 +181,66 @@ fn parse_new_post(
     })
 }
 
-pub fn handle_post_create(state: &AppState, request: &Request) -> Result<Response, HttpError> {
+async fn cache_article_preview(state: &AppState, new: &NewPost) -> Result<(), HttpError> {
+    let Some(url) = new
+        .embed_url
+        .as_deref()
+        .filter(|url| !is_allowed_embed(url))
+    else {
+        return Ok(());
+    };
+    let database_error = |err: rusqlite::Error| {
+        tracing::error!(%err, "MyFeed article preview database failure");
+        HttpError::failed("Could not save article preview.")
+    };
+    if state
+        .store
+        .link_preview(url)
+        .map_err(database_error)?
+        .is_some()
+    {
+        return Ok(());
+    }
+    match preview::fetch(url).await {
+        Ok(preview) => state
+            .store
+            .save_link_preview(url, &preview)
+            .map_err(database_error)?,
+        Err(err) => tracing::warn!(%err, "Article preview unavailable; retaining clickable link"),
+    }
+    Ok(())
+}
+
+pub async fn handle_post_create(
+    state: &AppState,
+    request: &Request,
+) -> Result<Response, HttpError> {
     let categories = state.store.categories();
     let mut form = build_post_bind_form("post", &categories);
     match form.handle_request(request, &state.csrf) {
-        Ok(FormStatus::Bound) if form.is_valid() => match parse_new_post(state, &form, None) {
-            Ok(new) => {
-                let post = state.store.add_post(new);
-                index_upsert(state, &post);
-                Ok(redirect("/"))
+        Ok(FormStatus::Bound) if form.is_valid() => {
+            match parse_new_post(state, &form, None).await {
+                Ok(new) => {
+                    cache_article_preview(state, &new).await?;
+                    if is_admin(request, &state.admin_token) {
+                        let post = state.store.add_post(new);
+                        index_upsert(state, &post).map_err(|error| {
+                            tracing::error!(%error, id = post.id, "index published post");
+                            HttpError::failed("Could not index published post.")
+                        })?;
+                        Ok(redirect("/"))
+                    } else {
+                        state.store.add_pending_post(&new).map_err(|error| {
+                            tracing::error!(%error, "save pending post");
+                            HttpError::failed("Could not save pending post.")
+                        })?;
+                        let message = ui_for(state, request).t("post_pending_notice");
+                        feed_with_flash(state, request, Some(&message), false, false)
+                    }
+                }
+                Err(msg) => feed_with_flash(state, request, Some(msg), true, true),
             }
-            Err(msg) => feed_with_flash(state, request, Some(msg), true, true),
-        },
+        }
         Ok(FormStatus::Bound) => {
             feed_with_flash(state, request, Some("Post body is required."), true, true)
         }
@@ -124,11 +255,12 @@ pub fn handle_post_create(state: &AppState, request: &Request) -> Result<Respons
     }
 }
 
-fn route_post_id(request: &Request) -> Result<u64, HttpError> {
+pub fn route_post_id(request: &Request) -> Result<u64, HttpError> {
     request
         .attributes()
         .get::<String>("id")
         .and_then(|s| s.parse::<u64>().ok())
+        .filter(|id| *id > 0 && i64::try_from(*id).is_ok())
         .ok_or_else(|| HttpError::bad_request("bad post id"))
 }
 
@@ -163,7 +295,10 @@ pub fn handle_post_edit_get(state: &AppState, request: &Request) -> Result<Respo
     ))
 }
 
-pub fn handle_post_edit_post(state: &AppState, request: &Request) -> Result<Response, HttpError> {
+pub async fn handle_post_edit_post(
+    state: &AppState,
+    request: &Request,
+) -> Result<Response, HttpError> {
     if !is_admin(request, &state.admin_token) {
         let login = build_login_form(&state.csrf, state.matcher.collection())?;
         return Ok(html_response(
@@ -186,13 +321,17 @@ pub fn handle_post_edit_post(state: &AppState, request: &Request) -> Result<Resp
     let existing_image = post.image_data.clone();
     match form.handle_request(request, &state.csrf) {
         Ok(FormStatus::Bound) if form.is_valid() => {
-            match parse_new_post(state, &form, existing_image.as_deref()) {
+            match parse_new_post(state, &form, existing_image.as_deref()).await {
                 Ok(new) => {
+                    cache_article_preview(state, &new).await?;
                     let _ = state.store.update_post(id, &new);
                     if let Some(post) = state.store.get_post(id) {
-                        index_upsert(state, &post);
+                        index_upsert(state, &post).map_err(|error| {
+                            tracing::error!(%error, id, "index edited post");
+                            HttpError::failed("Could not index edited post.")
+                        })?;
                     }
-                    Ok(redirect(&format!("/#post-{id}")))
+                    Ok(redirect(&format!("/posts/{id}")))
                 }
                 Err(msg) => {
                     let categories = state.store.categories();
@@ -215,7 +354,11 @@ pub fn handle_post_edit_post(state: &AppState, request: &Request) -> Result<Resp
                 }
             }
         }
-        _ => Ok(redirect(&format!("/admin/posts/{id}/edit"))),
+        _ => Ok(redirect(&path(
+            state.matcher.collection(),
+            "admin_post_edit_get",
+            &[("id", &id.to_string())],
+        )?)),
     }
 }
 

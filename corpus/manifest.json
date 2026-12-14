@@ -4,21 +4,21 @@
       "id": "rangular/crates/rangular-aot/README.md",
       "path": "crates/rangular-aot/README.md",
       "product": "rangular",
-      "sha256": "c8fa55564981d2b3654761d311be64d507d15e7ece680c765f05f1669ef3070c",
+      "sha256": "8e342d6354ed4105a6dcc35c00c310c97840cf27131e7833ecbdbd442c07c33b",
       "title": "rangular-aot"
     },
     {
       "id": "rangular/crates/rangular-build/README.md",
       "path": "crates/rangular-build/README.md",
       "product": "rangular",
-      "sha256": "2d45d34566cc88d507e0f566bc03eb5d284096c0b8e6564954a569bd2ea832d6",
+      "sha256": "a6ce2266ade50cbd6fbfbd9c527de1d3144bc351292d44431a618c317cae819e",
       "title": "rangular-build"
     },
     {
       "id": "rangular/crates/rangular-css/README.md",
       "path": "crates/rangular-css/README.md",
       "product": "rangular",
-      "sha256": "19e80c8d1e595e1fa90564ab19f4c3281b2cb6523917838fde9979927cf16dba",
+      "sha256": "b6ebff2eed379b933342d43ca8d6742cdf8e798edcaca9be809b201ccf2e3dd9",
       "title": "rangular-css"
     },
     {
@@ -60,8 +60,253 @@
       "id": "rangular/crates/rangular/README.md",
       "path": "crates/rangular/README.md",
       "product": "rangular",
-      "sha256": "67392da710a1c9daa3521cbe75f02e0ac3ac98a0363c0671b3d431c871c492f0",
+      "sha256": "e4bb1101310fd51fb00e83ca6637388995d54c290278e5162a8ba6409e61fe12",
       "title": "rangular"
+    },
+    {
+      "id": "rangular/demo-gpui/README.md",
+      "path": "demo-gpui/README.md",
+      "product": "rangular",
+      "sha256": "33d9e9b8a67f45c66d94389223cd90f4999fa52a29bb57e3d6a9a3acb00debb5",
+      "title": "rangular GPUI demo"
+    },
+    {
+      "id": "rangular/demo-gpui/build.rs",
+      "path": "demo-gpui/build.rs",
+      "product": "rangular",
+      "sha256": "db15833304491cfe91c323115338d3a589b44ed150373020c894eafc13bc8281",
+      "title": "build.rs"
+    },
+    {
+      "id": "rangular/demo-gpui/src/app/hero.rs",
+      "path": "demo-gpui/src/app/hero.rs",
+      "product": "rangular",
+      "sha256": "27ef2b4b79398a75e210f7b2e4d33d48543bb0b63cff079713cf5938a5d0d932",
+      "title": "hero.rs"
+    },
+    {
+      "id": "rangular/demo-gpui/src/app/hover_probe.rs",
+      "path": "demo-gpui/src/app/hover_probe.rs",
+      "product": "rangular",
+      "sha256": "2d6a2ccbafb341821ff6aa32d08671338dbbb8b756320d1a5a6ccd817eabf5d4",
+      "title": "hover_probe.rs"
+    },
+    {
+      "id": "rangular/demo-gpui/src/app/mod.rs",
+      "path": "demo-gpui/src/app/mod.rs",
+      "product": "rangular",
+      "sha256": "d4aaca85c64077998398e20af656a8c3beb9d8b8c25a2c629d4e4bf3c44ab680",
+      "title": "mod.rs"
+    },
+    {
+      "id": "rangular/demo-gpui/src/app/panels.rs",
+      "path": "demo-gpui/src/app/panels.rs",
+      "product": "rangular",
+      "sha256": "dc1a923b6946ca1c191cced126a877a796794a6043399bce9fcce6926a8f0caf",
+      "title": "panels.rs"
+    },
+    {
+      "id": "rangular/demo-gpui/src/app/rail.rs",
+      "path": "demo-gpui/src/app/rail.rs",
+      "product": "rangular",
+      "sha256": "08f04f1938ba116b9fc94fe91ebb3b5a21f7b73ea3dbaaf56070c42b2885f68d",
+      "title": "rail.rs"
+    },
+    {
+      "id": "rangular/demo-gpui/src/app/root.rs",
+      "path": "demo-gpui/src/app/root.rs",
+      "product": "rangular",
+      "sha256": "62f0191929d1a24b0c28a916dbd17bc6277744f854ecad15af35aa805583a0f0",
+      "title": "root.rs"
+    },
+    {
+      "id": "rangular/demo-gpui/src/assets.rs",
+      "path": "demo-gpui/src/assets.rs",
+      "product": "rangular",
+      "sha256": "c9e6a93d6485160c3519a7e2988f7e8745877015a58a544a11e6a263059c8d42",
+      "title": "assets.rs"
+    },
+    {
+      "id": "rangular/demo-gpui/src/components/asset_icon/mod.rs",
+      "path": "demo-gpui/src/components/asset_icon/mod.rs",
+      "product": "rangular",
+      "sha256": "0782b6358677e643d03cebc1e5175139976df7628484d305f394f2df8fa41379",
+      "title": "mod.rs"
+    },
+    {
+      "id": "rangular/demo-gpui/src/components/chrome_header/mod.rs",
+      "path": "demo-gpui/src/components/chrome_header/mod.rs",
+      "product": "rangular",
+      "sha256": "18639cfe9b9d763ba1de4b371da5497cc6ae17d5765caac8fa0dde1aaa9706fb",
+      "title": "mod.rs"
+    },
+    {
+      "id": "rangular/demo-gpui/src/components/color_field/mod.rs",
+      "path": "demo-gpui/src/components/color_field/mod.rs",
+      "product": "rangular",
+      "sha256": "a30ca0b1dc38f82f3ac32616c2145a2fda391087e02c1fa8023446abd9eb3b1b",
+      "title": "mod.rs"
+    },
+    {
+      "id": "rangular/demo-gpui/src/components/event_payload/mod.rs",
+      "path": "demo-gpui/src/components/event_payload/mod.rs",
+      "product": "rangular",
+      "sha256": "64f9f2caf28af44cad258da9989438ceda3c31ac9e96d4960662a332cd99c998",
+      "title": "mod.rs"
+    },
+    {
+      "id": "rangular/demo-gpui/src/components/field_required/mod.rs",
+      "path": "demo-gpui/src/components/field_required/mod.rs",
+      "product": "rangular",
+      "sha256": "fc7465361b0a1e552bb7f8bb89fc5dd821d0d42ceab21986e5a093ad87055c4e",
+      "title": "mod.rs"
+    },
+    {
+      "id": "rangular/demo-gpui/src/components/field_validators/mod.rs",
+      "path": "demo-gpui/src/components/field_validators/mod.rs",
+      "product": "rangular",
+      "sha256": "0da1d9139e7c107a855a92af9632e1a3ba3e95fbb8cbfcbcdbf897340cf653de",
+      "title": "mod.rs"
+    },
+    {
+      "id": "rangular/demo-gpui/src/components/io_child/mod.rs",
+      "path": "demo-gpui/src/components/io_child/mod.rs",
+      "product": "rangular",
+      "sha256": "28042b377467568827e50201cee354bca55f5866f744742e4fec043e1674ce8a",
+      "title": "mod.rs"
+    },
+    {
+      "id": "rangular/demo-gpui/src/components/io_parent/mod.rs",
+      "path": "demo-gpui/src/components/io_parent/mod.rs",
+      "product": "rangular",
+      "sha256": "93ceca5a9f783af3b823d29220738fafdd0d1ba5b284b94b3fdadcffc9df4f6e",
+      "title": "mod.rs"
+    },
+    {
+      "id": "rangular/demo-gpui/src/components/item_list/mod.rs",
+      "path": "demo-gpui/src/components/item_list/mod.rs",
+      "product": "rangular",
+      "sha256": "ff67209ef635add77372e7c7ba6fe187492cb488e3b64843e498d8c12be1bcaf",
+      "title": "mod.rs"
+    },
+    {
+      "id": "rangular/demo-gpui/src/components/layout_shell/mod.rs",
+      "path": "demo-gpui/src/components/layout_shell/mod.rs",
+      "product": "rangular",
+      "sha256": "a0126bfc1f69827d1f893cd17f333a2a85ba220ad368967270eef7c09954ad13",
+      "title": "mod.rs"
+    },
+    {
+      "id": "rangular/demo-gpui/src/components/mod.rs",
+      "path": "demo-gpui/src/components/mod.rs",
+      "product": "rangular",
+      "sha256": "fd7d01a37ed725dac0bc81cadc170aee64f183871eae54b5d2c6365ce28d3e8d",
+      "title": "mod.rs"
+    },
+    {
+      "id": "rangular/demo-gpui/src/components/named_slots/mod.rs",
+      "path": "demo-gpui/src/components/named_slots/mod.rs",
+      "product": "rangular",
+      "sha256": "720d662574f0c613bb5b129c0aa6df15fc84bb2af6132b64d91447012037af32",
+      "title": "mod.rs"
+    },
+    {
+      "id": "rangular/demo-gpui/src/components/pipes/mod.rs",
+      "path": "demo-gpui/src/components/pipes/mod.rs",
+      "product": "rangular",
+      "sha256": "dcb5a25a5ae7928eaa35299b04dd991a602cbc21399cdc6177ea05874b67d0d1",
+      "title": "mod.rs"
+    },
+    {
+      "id": "rangular/demo-gpui/src/components/seed_bar/mod.rs",
+      "path": "demo-gpui/src/components/seed_bar/mod.rs",
+      "product": "rangular",
+      "sha256": "13c38ff96543473238daf069210a8eefb1e09fbd54ddfe77f0e42bba5a8362c9",
+      "title": "mod.rs"
+    },
+    {
+      "id": "rangular/demo-gpui/src/components/template_outlet/mod.rs",
+      "path": "demo-gpui/src/components/template_outlet/mod.rs",
+      "product": "rangular",
+      "sha256": "765bae955de896b89a77bce379baf6ef4d3fc33b9637edaaadb10a5ce55ebce0",
+      "title": "mod.rs"
+    },
+    {
+      "id": "rangular/demo-gpui/src/components/two_way/mod.rs",
+      "path": "demo-gpui/src/components/two_way/mod.rs",
+      "product": "rangular",
+      "sha256": "d418b230394023f4003919859e9b9bdaf1ba4969a0d3b0b8ad60b19e9d9dbb6d",
+      "title": "mod.rs"
+    },
+    {
+      "id": "rangular/demo-gpui/src/decor.rs",
+      "path": "demo-gpui/src/decor.rs",
+      "product": "rangular",
+      "sha256": "4c51643c656b72c7751e3120c66b6abf9cf54e705b4efbacea9fa4ac132b7fe9",
+      "title": "decor.rs"
+    },
+    {
+      "id": "rangular/demo-gpui/src/demo_pipes.rs",
+      "path": "demo-gpui/src/demo_pipes.rs",
+      "product": "rangular",
+      "sha256": "42c741bfebe957c5d42f98340494923ed9d153033c3358ebb20175ee3066bb6b",
+      "title": "demo_pipes.rs"
+    },
+    {
+      "id": "rangular/demo-gpui/src/demo_seed.rs",
+      "path": "demo-gpui/src/demo_seed.rs",
+      "product": "rangular",
+      "sha256": "7a62b5e51849f5e2ae37b41ec4e6263c3905a60cbe50416d2723f28cf9937475",
+      "title": "demo_seed.rs"
+    },
+    {
+      "id": "rangular/demo-gpui/src/main.rs",
+      "path": "demo-gpui/src/main.rs",
+      "product": "rangular",
+      "sha256": "597e8d788b3ac0f69500d6fdf374e9cbf2a14c5df5ae511d077a9760149a79e7",
+      "title": "main.rs"
+    },
+    {
+      "id": "rangular/demo-gpui/src/nav.rs",
+      "path": "demo-gpui/src/nav.rs",
+      "product": "rangular",
+      "sha256": "ff623903768bb2a603bbe51f78b6af0a44cd7954ba250f2762376f0134822518",
+      "title": "nav.rs"
+    },
+    {
+      "id": "rangular/demo-gpui/src/shell_styles.rs",
+      "path": "demo-gpui/src/shell_styles.rs",
+      "product": "rangular",
+      "sha256": "005bfbe5993e3ce8af1977d89ce378daacf09416337287896462b80245503e75",
+      "title": "shell_styles.rs"
+    },
+    {
+      "id": "rangular/demo-gpui/src/showcase/mod.rs",
+      "path": "demo-gpui/src/showcase/mod.rs",
+      "product": "rangular",
+      "sha256": "97766ee55e7127413221325287be6bc94758533f594e04e3150c9e43c3822999",
+      "title": "mod.rs"
+    },
+    {
+      "id": "rangular/demo-gpui/src/showcase/sources.rs",
+      "path": "demo-gpui/src/showcase/sources.rs",
+      "product": "rangular",
+      "sha256": "ebd4d37d8ede132559f9adef9c076978237fa1a900bf1073ef995548cc78cbb7",
+      "title": "sources.rs"
+    },
+    {
+      "id": "rangular/demo-gpui/src/theme.rs",
+      "path": "demo-gpui/src/theme.rs",
+      "product": "rangular",
+      "sha256": "2f075a154ce3e57bd9371882c971ee99a5e3e1aec172e57b1c9ed444005218de",
+      "title": "theme.rs"
+    },
+    {
+      "id": "rangular/demo-gpui/src/window_x11.rs",
+      "path": "demo-gpui/src/window_x11.rs",
+      "product": "rangular",
+      "sha256": "b6d645c401ff3004f09b72a18c5959ac9eeab3f98cccf06af3fbaffd4b85383f",
+      "title": "window_x11.rs"
     },
     {
       "id": "rangular/demo-leptos/README.md",
@@ -102,14 +347,14 @@
       "id": "rangular/demo-leptos/src/components/asset_icon/asset_icon.html",
       "path": "demo-leptos/src/components/asset_icon/asset_icon.html",
       "product": "rangular",
-      "sha256": "8a4c58de593098afabb9646366b48cd891df6c4dca08a50142035e2c7cbe92cd",
+      "sha256": "5ef791602cbc0579f895605e841900cb1c0480eefcc73adfdbee99a7b4b91d91",
       "title": "asset_icon.html"
     },
     {
       "id": "rangular/demo-leptos/src/components/asset_icon/asset_icon.rs",
       "path": "demo-leptos/src/components/asset_icon/asset_icon.rs",
       "product": "rangular",
-      "sha256": "1bc0f992880fd7925e081bd4b3dec07e266247563cfe13d64ea988cb50cafef7",
+      "sha256": "955ec6b1cda6609d64ae14532ef975d6fe78cbf4cae8cd19374b635233572955",
       "title": "asset_icon.rs"
     },
     {
@@ -144,7 +389,7 @@
       "id": "rangular/demo-leptos/src/components/chrome_header/chrome_header.scss",
       "path": "demo-leptos/src/components/chrome_header/chrome_header.scss",
       "product": "rangular",
-      "sha256": "dac4fb3386828a5ed65f8c59249b5370a478351e3d73f22d2f938dd393310da9",
+      "sha256": "3e622f39e47c2b87fc312512ef78d68666f3c56b94ecfb54f0a2ba352021b6c2",
       "title": "chrome_header.scss"
     },
     {
@@ -256,7 +501,7 @@
       "id": "rangular/demo-leptos/src/components/field_validators/field_validators.scss",
       "path": "demo-leptos/src/components/field_validators/field_validators.scss",
       "product": "rangular",
-      "sha256": "b1160800e24b8acf4be0e6face4e7d610a6bfebcdde03b2a2d99046f927102cb",
+      "sha256": "58aa05e6f2c921e8107c5f05ea6a988d4628880e18e17ab6cc10ca6ea7dab499",
       "title": "field_validators.scss"
     },
     {
@@ -340,7 +585,7 @@
       "id": "rangular/demo-leptos/src/components/item_list/item_list.scss",
       "path": "demo-leptos/src/components/item_list/item_list.scss",
       "product": "rangular",
-      "sha256": "d93a1d455ca10f15b280f14fd05ec784626312a285579f06f115371f7fbb15e9",
+      "sha256": "61112de703ae004324d33b2ad6ab1e19e916ad13133387bf7e3eff659b361a4c",
       "title": "item_list.scss"
     },
     {
@@ -585,7 +830,7 @@
       "id": "rangular/demo-leptos/style/components.generated.css",
       "path": "demo-leptos/style/components.generated.css",
       "product": "rangular",
-      "sha256": "5c4d3b3e988d0309029fc8e38fc05f56d980da5d500d401ec7b2fc9d16c1ef36",
+      "sha256": "50f8497e31cb1a7451529bf5a1e944b14a822a82c90fec7a8cc3920a4d75d09d",
       "title": "components.generated.css"
     },
     {
@@ -620,7 +865,7 @@
       "id": "rangular/demo-tauri/src/build.rs",
       "path": "demo-tauri/src/build.rs",
       "product": "rangular",
-      "sha256": "6aeeab41bc35efde4e3c2b644a6248f7fc06d24ae30b75c0d33491cbb0c1fa31",
+      "sha256": "f9cba538d043951dc0b2ac71b42350b67d96df6c8a8d4d7e679532793ed3d9a1",
       "title": "build.rs"
     },
     {
@@ -631,10 +876,17 @@
       "title": "default.json"
     },
     {
+      "id": "rangular/demo-tauri/src/capabilities/pilot.json",
+      "path": "demo-tauri/src/capabilities/pilot.json",
+      "product": "rangular",
+      "sha256": "5e3872f4f3c4079473d2ac09904c4d38bdbaf5643f869428755e2c102b72ca2f",
+      "title": "pilot.json"
+    },
+    {
       "id": "rangular/demo-tauri/src/src/lib.rs",
       "path": "demo-tauri/src/src/lib.rs",
       "product": "rangular",
-      "sha256": "498d6db903d76cf26e300e01f264dc6280306f8403543b20315ed37dbb021498",
+      "sha256": "dd55b44edb960af0214555b079a6a353186c1c670c3e3883bbadb82e8a573501",
       "title": "lib.rs"
     },
     {
@@ -648,43 +900,50 @@
       "id": "rangular/demo-tauri/src/tauri.conf.json",
       "path": "demo-tauri/src/tauri.conf.json",
       "product": "rangular",
-      "sha256": "8bd0c54abb712a9bdcd047b428dd2c636800db8dd3042cc7d75f86784675af21",
+      "sha256": "ec993870f024232c82cdb665ad707b49651724020f57c3eb1188462e7845c9c4",
       "title": "tauri.conf.json"
     },
     {
       "id": "rangular/docs/CHANGELOG.md",
       "path": "docs/CHANGELOG.md",
       "product": "rangular",
-      "sha256": "9e995c8b316b69b532bb4208b30e5b667b0868586234408c883607663293c55a",
+      "sha256": "9849208fe1ffec6d326dd6fad0a87a6e5209bfebb7a35e4482aab312ad2253a4",
       "title": "Changelog"
+    },
+    {
+      "id": "rangular/docs/GPUI-SCSS.md",
+      "path": "docs/GPUI-SCSS.md",
+      "product": "rangular",
+      "sha256": "3f0079f71aab2a92c2b6cfb9dbab9760c848e38da19d47e2bda719457ed4ad68",
+      "title": "GPUI SCSS and CSS bridge"
+    },
+    {
+      "id": "rangular/docs/GPUI.md",
+      "path": "docs/GPUI.md",
+      "product": "rangular",
+      "sha256": "b4edfb2c932c0c81b572a2fc9b576dd50cb4a6f263200fe97e8662e50bc84247",
+      "title": "GPUI backend"
     },
     {
       "id": "rangular/docs/OVERVIEW.md",
       "path": "docs/OVERVIEW.md",
       "product": "rangular",
-      "sha256": "a00d5a69f9d108c4520abf9718e7e2983099b6dc4f09bac6456febaa8b2b9c9e",
+      "sha256": "4877ed3293c264b28660b296829b004adb197a704fcc7b45dfed4ce7b23cc636",
       "title": "rangular docs"
     },
     {
       "id": "rangular/docs/README.md",
       "path": "docs/README.md",
       "product": "rangular",
-      "sha256": "0b0436b4d65ccf206fcbe45b90b85902aec9548836fef09d2f064196d3be5672",
+      "sha256": "4f5e578894d7814167aafe03c47fe21b47c715e0842ca0e0fb847edd99bcc618",
       "title": "rangular"
     },
     {
       "id": "rangular/docs/SPEC.md",
       "path": "docs/SPEC.md",
       "product": "rangular",
-      "sha256": "dee070a497de7f35b0b01ab1f5bd8dcbf915f21653b094752ef8043e2b81c23e",
+      "sha256": "e64b00400990787320806e2e39900048c12b7cd3dbf855aa896d01b74627ddc5",
       "title": "rangular specification v0.1"
-    },
-    {
-      "id": "rangular/docs/api-rust/README.md",
-      "path": "docs/api-rust/README.md",
-      "product": "rangular",
-      "sha256": "8d04d2afc07877a9e0f3bb1a530e84f98fb01fa21a26b6032f0900a62bd9ff78",
-      "title": "Rust API documentation (rustdoc)"
     },
     {
       "id": "serenade/crates/serenade-admin/README.md",
@@ -846,6 +1105,13 @@
       "product": "serenade",
       "sha256": "ce06391b017d9a5eec327e97e03687fac146b7d1a22fe12b529129538d2373e7",
       "title": "serenade-mailer"
+    },
+    {
+      "id": "serenade/crates/serenade-mcp/README.md",
+      "path": "crates/serenade-mcp/README.md",
+      "product": "serenade",
+      "sha256": "9c5635a46f7f26fea0dd853c813bc4791329b8a446c0684090b88aaef65b7b5b",
+      "title": "serenade-mcp"
     },
     {
       "id": "serenade/crates/serenade-messenger/README.md",
@@ -1082,7 +1348,7 @@
       "id": "serenade/docs-dev/KERNEL.md",
       "path": "docs-dev/KERNEL.md",
       "product": "serenade",
-      "sha256": "12f31b338589d2cdc873f559b5f4ae5998990cc3c8a271cb364526d48c40820c",
+      "sha256": "1cf235fdcc35899757ed5784e5d95fe0a63ec30e10d5e402796a06f5e7730925",
       "title": "Kernel components"
     },
     {
@@ -1100,6 +1366,13 @@
       "title": "Mailer"
     },
     {
+      "id": "serenade/docs-dev/MCP.md",
+      "path": "docs-dev/MCP.md",
+      "product": "serenade",
+      "sha256": "a164e2345f773b452fff3b9a35f478a8d0b2d20ae9d55ef6105cec474764a369",
+      "title": "MCP and WebMCP (app-owned)"
+    },
+    {
       "id": "serenade/docs-dev/MESSENGER.md",
       "path": "docs-dev/MESSENGER.md",
       "product": "serenade",
@@ -1110,7 +1383,7 @@
       "id": "serenade/docs-dev/MYFEED.md",
       "path": "docs-dev/MYFEED.md",
       "product": "serenade",
-      "sha256": "52809292062e3e0ddb81553bbf36f20f061113ca12dadf4f815396dfd62e3acc",
+      "sha256": "092f7f0f1af64ca37ba1a52247fc55a254a7c058952e151160b868c75d658452",
       "title": "demo-html (HTML mode demo)"
     },
     {
@@ -1173,7 +1446,7 @@
       "id": "serenade/docs-dev/README.md",
       "path": "docs-dev/README.md",
       "product": "serenade",
-      "sha256": "3979f94716b05657883b4b9f93897003ec72c6b35c8d01d13136f7553651e749",
+      "sha256": "b97a265a6a4e9e5ea19ea2165d3b543eb41497820ec17e043ead806541b2d072",
       "title": "Serenade - developer docs"
     },
     {
@@ -1187,7 +1460,7 @@
       "id": "serenade/docs-dev/RUSTASHOP.md",
       "path": "docs-dev/RUSTASHOP.md",
       "product": "serenade",
-      "sha256": "b0b870f1fba7c5b8119ec88e3c3667ef9085e663d8d800548bad37e54133ff7b",
+      "sha256": "26230b02b6580cdc2f9c304e39f0600ba5ce2ce77392aec6251f2570984d25d7",
       "title": "RustaShop on Serenade (illustrative)"
     },
     {
@@ -1271,15 +1544,8 @@
       "id": "serenade/docs/README.md",
       "path": "docs/README.md",
       "product": "serenade",
-      "sha256": "a5da10a9da777026e0d19ef56210a48b776c84fbc1331ff4a7c8565124cb52c7",
+      "sha256": "9068eaf09dc8a2891517a9092e43873b6e031b3a8f75bb0b0529c34ccfd226e4",
       "title": "**Serenade**"
-    },
-    {
-      "id": "serenade/docs/api-rust/README.md",
-      "path": "docs/api-rust/README.md",
-      "product": "serenade",
-      "sha256": "9ff88b811ab1717cb2eff8a3ffbf2b7c6cf64bd83542460ae90fd1e1045213f1",
-      "title": "Rust API documentation (rustdoc)"
     },
     {
       "id": "serenade/examples/demo-app/README.md",
@@ -1341,21 +1607,77 @@
       "id": "serenade/examples/demo-html/README.md",
       "path": "examples/demo-html/README.md",
       "product": "serenade",
-      "sha256": "579f8d5ae365c5b7888c0481efcf9edb92522a104dc9e295f279571f6aa29ea0",
+      "sha256": "146345f9bc80dcd83fc72ec6a192433d7564ca19cabd1a11ad556ff01acff1e9",
       "title": "demo-html (MyFeed)"
     },
     {
       "id": "serenade/examples/demo-html/assets/clitorine.js",
       "path": "examples/demo-html/assets/clitorine.js",
       "product": "serenade",
-      "sha256": "303ccb6f932795a4732d72f482e05678728c043580845b77b40389f85872cf8d",
+      "sha256": "b30ff13e785905871bd95245f4cacce963d210c1edbc94f501c7707573ee48f4",
       "title": "clitorine.js"
+    },
+    {
+      "id": "serenade/examples/demo-html/assets/clitorine.min.js",
+      "path": "examples/demo-html/assets/clitorine.min.js",
+      "product": "serenade",
+      "sha256": "8fe9fffd11e02a9bcee02f1a4a1d77f900b714deea9350c76d0e24dcccb12535",
+      "title": "clitorine.min.js"
+    },
+    {
+      "id": "serenade/examples/demo-html/assets/clitorine/composer.js",
+      "path": "examples/demo-html/assets/clitorine/composer.js",
+      "product": "serenade",
+      "sha256": "bf1e94ce75f9e7a7a9896ea60ad5e4a1cb3328a15fb4fbe091aed23bc8bdeda5",
+      "title": "composer.js"
+    },
+    {
+      "id": "serenade/examples/demo-html/assets/clitorine/dom.js",
+      "path": "examples/demo-html/assets/clitorine/dom.js",
+      "product": "serenade",
+      "sha256": "78e8910a36dfeef24228b0f33298034f66c6378260e21b266915f97e49e7d620",
+      "title": "dom.js"
+    },
+    {
+      "id": "serenade/examples/demo-html/assets/clitorine/feed-cards.js",
+      "path": "examples/demo-html/assets/clitorine/feed-cards.js",
+      "product": "serenade",
+      "sha256": "876a620925f7124fbc2b6292d5d476f921d4fd58467548600b30b149f51655ad",
+      "title": "feed-cards.js"
+    },
+    {
+      "id": "serenade/examples/demo-html/assets/clitorine/feed-navigation.js",
+      "path": "examples/demo-html/assets/clitorine/feed-navigation.js",
+      "product": "serenade",
+      "sha256": "5e23ce5fccafa20e590a0233430b535b96f0b83ca3f9fae328486d739b193fbe",
+      "title": "feed-navigation.js"
+    },
+    {
+      "id": "serenade/examples/demo-html/assets/clitorine/feed-updates.js",
+      "path": "examples/demo-html/assets/clitorine/feed-updates.js",
+      "product": "serenade",
+      "sha256": "a7155d87c3c8badf5384a8abc90df0d11959cb71efd77d2e33153cbb9fd61bc1",
+      "title": "feed-updates.js"
+    },
+    {
+      "id": "serenade/examples/demo-html/assets/clitorine/feed.js",
+      "path": "examples/demo-html/assets/clitorine/feed.js",
+      "product": "serenade",
+      "sha256": "9046f47f68c6ee8abd584372ecddac0519857801dae16e54d7ebe48bc2cbcbb2",
+      "title": "feed.js"
+    },
+    {
+      "id": "serenade/examples/demo-html/assets/clitorine/interactions.js",
+      "path": "examples/demo-html/assets/clitorine/interactions.js",
+      "product": "serenade",
+      "sha256": "7154a3b7e47534a07303ac8484d3d52984d3486312017fd05d21d21be87f10f0",
+      "title": "interactions.js"
     },
     {
       "id": "serenade/examples/demo-html/assets/myfeed.css",
       "path": "examples/demo-html/assets/myfeed.css",
       "product": "serenade",
-      "sha256": "a6fb0982433079e8d00bbb0214caae5a8509452b6d19c2a39590a65f7668bb8a",
+      "sha256": "a6e50ce8c93301d9ba3eabd1bd6d609226066ec09b380253b779403f4cd577c2",
       "title": "myfeed.css"
     },
     {
@@ -1366,31 +1688,45 @@
       "title": "Sample package config for serenade-admin (Flex recipe `admin`)."
     },
     {
+      "id": "serenade/examples/demo-html/package-lock.json",
+      "path": "examples/demo-html/package-lock.json",
+      "product": "serenade",
+      "sha256": "b5fb144e31e71a2368aaa996c7f5f79ab052b1a99edef603f5f4802608374c4b",
+      "title": "package-lock.json"
+    },
+    {
+      "id": "serenade/examples/demo-html/package.json",
+      "path": "examples/demo-html/package.json",
+      "product": "serenade",
+      "sha256": "6673f7d1112c40514c01170fd4e1cc853acf892b03c7eb210442cf3c6522e473",
+      "title": "package.json"
+    },
+    {
       "id": "serenade/examples/demo-html/src/admin.rs",
       "path": "examples/demo-html/src/admin.rs",
       "product": "serenade",
-      "sha256": "edd6d171b1875a486fe05dac5b9996c2cf20c6a3a9a913da4303004c07e5ed7f",
+      "sha256": "935eba7c36a8b431da5e7204d8eaf009790242ee618ef3722f604b16cab1fab3",
       "title": "admin.rs"
     },
     {
       "id": "serenade/examples/demo-html/src/admin_crud.rs",
       "path": "examples/demo-html/src/admin_crud.rs",
       "product": "serenade",
-      "sha256": "e112cdc117fa28346e311741923aa0ad5ff96c27b84662f6c5d55651083f4d84",
+      "sha256": "a4e73170943f30b5b4bda17e4e48bbf424d65284452e77244238cbeab8cb35f0",
       "title": "admin_crud.rs"
     },
     {
       "id": "serenade/examples/demo-html/src/app.rs",
       "path": "examples/demo-html/src/app.rs",
       "product": "serenade",
-      "sha256": "e0e850a60cb7d634d2267551b314ff051ff083bfb03f4724a604aada15f5fad2",
+      "sha256": "8c15a237b17511a2189600bf153e28313e5f535c02a6c753df42574272d588f1",
       "title": "app.rs"
     },
     {
       "id": "serenade/examples/demo-html/src/embed.rs",
       "path": "examples/demo-html/src/embed.rs",
       "product": "serenade",
-      "sha256": "3d5aa6154ea72c16d4030e97eb23d8865303cdae8a4e4e2d3d25e5e68f849e1a",
+      "sha256": "d8eb49500c0b301ed37e2a94f78a012403db6068ea65f82160d9537a4f5d4374",
       "title": "embed.rs"
     },
     {
@@ -1404,21 +1740,21 @@
       "id": "serenade/examples/demo-html/src/feed.rs",
       "path": "examples/demo-html/src/feed.rs",
       "product": "serenade",
-      "sha256": "75d0acab0e1e854f17dd3d502c1062548d71069c4bb70ea6fd159892ba89213f",
+      "sha256": "93392a9738ca2130b4685c1526858f37c8d79bd6fe882ba47dd4b5a3901acbd1",
       "title": "feed.rs"
     },
     {
       "id": "serenade/examples/demo-html/src/forms.rs",
       "path": "examples/demo-html/src/forms.rs",
       "product": "serenade",
-      "sha256": "f813c80f5198a69c8a50c61582e8cf0915cc3522a87060e36cf33c62ecd3d9b0",
+      "sha256": "5e00dd05433e4edd2cb537776de6f419f6ff363f6227f808bd4128cff8f67b25",
       "title": "forms.rs"
     },
     {
       "id": "serenade/examples/demo-html/src/html.rs",
       "path": "examples/demo-html/src/html.rs",
       "product": "serenade",
-      "sha256": "fb053f926791648cafd0e02dd900d13347c189b989e2990599acddeaaefce958",
+      "sha256": "d76edc5a66b3d351fb254cfe5cbc0caac57a50a07b1e5d9485cd2023cc5977e9",
       "title": "html.rs"
     },
     {
@@ -1432,15 +1768,22 @@
       "id": "serenade/examples/demo-html/src/main.rs",
       "path": "examples/demo-html/src/main.rs",
       "product": "serenade",
-      "sha256": "07f4d74031cc621dfa9885e246241905b6930a902bec8d9caa7d06d6b65c230d",
+      "sha256": "b280d3d5bf22184af337244e3dafa9a11aac4498b702199dd4e7f330489a8ae4",
       "title": "main.rs"
     },
     {
       "id": "serenade/examples/demo-html/src/posts.rs",
       "path": "examples/demo-html/src/posts.rs",
       "product": "serenade",
-      "sha256": "b17e1cf4a68b5db6a0043900a68017f66faef20f5a77c5d5be1acf8c9a8a4b52",
+      "sha256": "e5529e23c16cd04e2a60a40f1fd8028fc17fbc383cdfe8c190ea3c61e8f1bacf",
       "title": "posts.rs"
+    },
+    {
+      "id": "serenade/examples/demo-html/src/preview.rs",
+      "path": "examples/demo-html/src/preview.rs",
+      "product": "serenade",
+      "sha256": "ca38c0d6ac5a5a6ded01889507143290019e2b5e8ea9bbfc6cf25c6971e63521",
+      "title": "preview.rs"
     },
     {
       "id": "serenade/examples/demo-html/src/sanitize.rs",
@@ -1453,35 +1796,35 @@
       "id": "serenade/examples/demo-html/src/search.rs",
       "path": "examples/demo-html/src/search.rs",
       "product": "serenade",
-      "sha256": "376313827d2b2f18894219ad4d43564f94fc4d095bc7ad35d3fa69dc190d5617",
+      "sha256": "ae9c600e658022f776fa06bca698cffd40ba27817d4ed4f57f26e65e5b0fa095",
       "title": "search.rs"
     },
     {
       "id": "serenade/examples/demo-html/src/state.rs",
       "path": "examples/demo-html/src/state.rs",
       "product": "serenade",
-      "sha256": "04ac298707bdae925692440b36ee2058b32bf57d6befbf9945eb9f5f12fe7f50",
+      "sha256": "575e50a0ec4a083f8bf1aafd411660a71686805b146c69d0f3dcdd940e98c802",
       "title": "state.rs"
     },
     {
       "id": "serenade/examples/demo-html/src/store.rs",
       "path": "examples/demo-html/src/store.rs",
       "product": "serenade",
-      "sha256": "693336168fb52b704b1fdad6e5fcb2769ea1b5973586602a9ae26660baea9d27",
+      "sha256": "4e9df134c6562a51aa0c3a88d376a5003989521d0b15445c62103b97d2650aa2",
       "title": "store.rs"
     },
     {
       "id": "serenade/examples/demo-html/translations/messages.en.toml",
       "path": "examples/demo-html/translations/messages.en.toml",
       "product": "serenade",
-      "sha256": "e874cc9f2891d80b34b9e91a3a302fccea885add1f11a1a3cbe544c58d6db520",
+      "sha256": "76f7e8b91b47b0b9d8ec2d4198ea8d7812398d433939ecad9111e248d429f518",
       "title": "messages.en.toml"
     },
     {
       "id": "serenade/examples/demo-html/translations/messages.fr.toml",
       "path": "examples/demo-html/translations/messages.fr.toml",
       "product": "serenade",
-      "sha256": "dd96ebea54c54c2905f38e1716f28d230633ad63377d7483c8c20c7dc95f09c5",
+      "sha256": "00fbc86b3f57ab8631a549900f82bade9699b8ad6ad394492cb0805c366c1f4f",
       "title": "messages.fr.toml"
     },
     {
@@ -1754,9 +2097,15 @@
       "id": "serenade/guides/how-to/agent-mcp.md",
       "path": "docs/astro/src/content/docs/how-to/agent-mcp.md",
       "product": "serenade",
-      "sha256": "4daedd9a89e7b09935898a4d828d84d60f85ab34a48ce54507d1cb4fd6d7ab36",
-      "source_note": "Locally updated from the Serenade guide; this document differs from the recorded Serenade revision.",
+      "sha256": "adffc7859cc992fc8c39cb58521be50731b773f070c5fa6794124514efbbc97d",
       "title": "agent-mcp.md"
+    },
+    {
+      "id": "serenade/guides/how-to/app-mcp.md",
+      "path": "docs/astro/src/content/docs/how-to/app-mcp.md",
+      "product": "serenade",
+      "sha256": "751945bd8ad7bb65faadf9c46981467396adf7df2d5dbff79e624c058ec5e8d3",
+      "title": "app-mcp.md"
     },
     {
       "id": "serenade/guides/how-to/index.md",
@@ -1787,6 +2136,13 @@
       "title": "index.md"
     },
     {
+      "id": "serenade/guides/reference/mcp.md",
+      "path": "docs/astro/src/content/docs/reference/mcp.md",
+      "product": "serenade",
+      "sha256": "ace8be4554adc21428dad50638f304ec16cffe1d2bd17bfe47ce528152f20e01",
+      "title": "mcp.md"
+    },
+    {
       "id": "serenade/guides/tutorials/first-bundle-app.md",
       "path": "docs/astro/src/content/docs/tutorials/first-bundle-app.md",
       "product": "serenade",
@@ -1804,14 +2160,14 @@
   "products": {
     "rangular": {
       "repository": "https://github.com/Interchouette-ITC/rangular",
-      "revision": "5336c63d13b6b0b52519363baeae37e8a2ea4d55",
+      "revision": "b41800c75370109ecdc82dd82ea551cfbf677a8e",
       "status": "development snapshot",
       "tag": null,
       "version": "1.1.0"
     },
     "serenade": {
       "repository": "https://github.com/Interchouette-ITC/Serenade",
-      "revision": "c58a61c3342455211cf9828da98182e193a785da",
+      "revision": "cc3d048cf884a629b484bd4c208c3f3d0ecddc07",
       "status": "development snapshot",
       "tag": null,
       "version": "1.0.0"

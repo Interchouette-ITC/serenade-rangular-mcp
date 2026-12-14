@@ -154,6 +154,7 @@ async fn exercise_guides(client: &Peer<RoleClient>) -> anyhow::Result<()> {
             "rangular_build::build",
             "rangular/crates/rangular/README.md",
         ),
+        ("rangular_gpui", "GpuiHost", "rangular/docs/GPUI.md"),
         (
             "rangular_serenade",
             "ManagedHead",
@@ -878,8 +879,8 @@ async fn exercise_product_profile(client: &Peer<RoleClient>, product: &str) -> a
             "rangular",
         ),
         "rangular" => (
-            &["rangular_component"][..],
-            "rangular/crates/rangular-build/README.md",
+            &["rangular_component", "rangular_gpui"][..],
+            "rangular/docs/GPUI.md",
             "serenade",
         ),
         _ => bail!("unknown test profile: {product}"),

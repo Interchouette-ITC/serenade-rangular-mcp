@@ -40,6 +40,12 @@ or tests; use a client that requests approval. The agent can also run
 
 ## Streamable HTTP
 
+Connect an MCP client to the free hosted endpoint at
+[`https://mcp.serenade.rs/`](https://mcp.serenade.rs/). It is an MCP protocol
+endpoint, not a browser page. The service can have a cold start, so allow
+enough time for it to wake and reconnect after a restart if needed. Hosted HTTP
+is read-only and cannot access your project or run local commands.
+
 For local HTTP:
 
 ```sh

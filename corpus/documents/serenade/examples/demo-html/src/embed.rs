@@ -1,12 +1,23 @@
 //! Embed / media URL allowlist (`YouTube`, `SoundCloud`, direct image / mp4).
 
-use serenade_form::escape_attr;
+use serenade_form::{escape_attr, escape_html};
+
+use crate::preview::{LinkPreview, web_url};
 
 /// Returns `true` when `url` may be embedded or shown as media.
 #[must_use]
 pub fn is_allowed_embed(url: &str) -> bool {
+    let Some(parsed) = web_url(url) else {
+        return false;
+    };
     if is_allowed_image_or_video(url) {
         return true;
+    }
+    if matches!(
+        parsed.host_str(),
+        Some("soundcloud.com" | "www.soundcloud.com")
+    ) {
+        return is_soundcloud_media(&parsed);
     }
     let Some(host) = host_of(url) else {
         return false;
@@ -20,11 +31,47 @@ pub fn is_allowed_embed(url: &str) -> bool {
             | "youtu.be"
             | "youtube-nocookie.com"
             | "www.youtube-nocookie.com"
-            | "soundcloud.com"
-            | "www.soundcloud.com"
             | "w.soundcloud.com"
             | "on.soundcloud.com"
     )
+}
+
+fn is_soundcloud_media(url: &url::Url) -> bool {
+    let Some(segments) = url.path_segments() else {
+        return false;
+    };
+    let segments: Vec<_> = segments.filter(|segment| !segment.is_empty()).collect();
+    let is_user = |user: &str| {
+        !matches!(
+            user,
+            "discover" | "search" | "charts" | "you" | "stream" | "pages" | "upload"
+        )
+    };
+    let is_track = |track: &str| {
+        !matches!(
+            track,
+            "tracks"
+                | "popular-tracks"
+                | "albums"
+                | "sets"
+                | "likes"
+                | "reposts"
+                | "followers"
+                | "following"
+                | "stations"
+                | "spotlight"
+                | "about"
+        )
+    };
+    match segments.as_slice() {
+        [user, track] => is_user(user) && is_track(track),
+        [user, "sets", playlist] => is_user(user) && !playlist.is_empty(),
+        [user, track, secret] => is_user(user) && is_track(track) && secret.starts_with("s-"),
+        [user, "sets", playlist, secret] => {
+            is_user(user) && !playlist.is_empty() && secret.starts_with("s-")
+        }
+        _ => false,
+    }
 }
 
 /// Builds a safe media snippet, or `None` when the URL is not allowlisted.
@@ -39,6 +86,9 @@ pub fn embed_html(url: &str) -> Option<String> {
             r#"<div class="embed ratio ratio-16x9"><iframe src="{src}" title="YouTube" loading="lazy" referrerpolicy="strict-origin-when-cross-origin" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe></div>"#,
             src = escape_attr(&src)
         ));
+    }
+    if web_url(url).is_some_and(|url| url.host_str() == Some("on.soundcloud.com")) {
+        return article_html(url, None);
     }
     if is_soundcloud(url) {
         let src = format!(
@@ -70,18 +120,36 @@ fn is_allowed_image_or_video(url: &str) -> bool {
 }
 
 fn looks_like_image(url: &str) -> bool {
-    let lower = url.to_ascii_lowercase();
-    (lower.starts_with("https://") || lower.starts_with("http://"))
-        && (lower.contains(".jpg")
-            || lower.contains(".jpeg")
-            || lower.contains(".png")
-            || lower.contains(".webp")
-            || lower.contains(".gif"))
+    web_url(url).is_some_and(|url| {
+        let path = url.path().to_ascii_lowercase();
+        [".jpg", ".jpeg", ".png", ".webp", ".gif"]
+            .iter()
+            .any(|extension| path.ends_with(extension))
+    })
 }
 
 fn looks_like_mp4(url: &str) -> bool {
-    let lower = url.to_ascii_lowercase();
-    (lower.starts_with("https://") || lower.starts_with("http://")) && lower.contains(".mp4")
+    web_url(url).is_some_and(|url| url.path().to_ascii_lowercase().ends_with(".mp4"))
+}
+
+pub fn article_html(raw: &str, preview: Option<&LinkPreview>) -> Option<String> {
+    let url = web_url(raw)?;
+    let title = preview.map_or(raw, |preview| preview.title.as_str());
+    let image = preview
+        .and_then(|preview| preview.image_url.as_deref())
+        .filter(|image| web_url(image).is_some())
+        .map_or(String::new(), |image| {
+            format!(
+                r#"<img src="{}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" />"#,
+                escape_attr(image)
+            )
+        });
+    Some(format!(
+        r#"<a class="article-preview" href="{href}" target="_blank" rel="noopener noreferrer">{image}<span class="article-preview-text"><strong>{title}</strong><span>{host}</span></span></a>"#,
+        href = escape_attr(raw),
+        title = escape_html(title),
+        host = escape_html(url.host_str()?),
+    ))
 }
 
 fn is_soundcloud(url: &str) -> bool {
@@ -190,5 +258,73 @@ mod tests {
         assert!(!is_allowed_embed("javascript:alert(1)"));
         assert!(embed_html("https://youtu.be/dQw4w9WgXcQ").is_some());
         assert!(embed_html("https://evil.example").is_none());
+    }
+
+    #[test]
+    fn unresolved_soundcloud_short_link_is_clickable() {
+        let url = "https://on.soundcloud.com/hMehnTAhsHnIkAIKoi";
+        assert!(is_allowed_embed(url));
+        let html = embed_html(url).unwrap();
+        assert!(html.contains(&format!("href=\"{url}\"")));
+        assert!(!html.contains("<iframe"));
+        assert!(
+            embed_html("https://soundcloud.com/whypeopledance/premiere-fantxsma-feat-siam")
+                .unwrap()
+                .contains("<iframe")
+        );
+    }
+
+    #[test]
+    fn soundcloud_profiles_and_pages_are_links_while_tracks_and_playlists_are_players() {
+        for url in [
+            "https://soundcloud.com/nativerigo",
+            "https://www.soundcloud.com/nativerigo/?utm_source=test",
+            "https://soundcloud.com/nativerigo/tracks",
+            "https://soundcloud.com/nativerigo/sets",
+            "https://soundcloud.com/nativerigo/reposts",
+            "https://soundcloud.com/nativerigo/about",
+            "https://soundcloud.com/discover/sets",
+        ] {
+            assert!(!is_allowed_embed(url), "{url}");
+            assert!(embed_html(url).is_none(), "{url}");
+            assert!(
+                article_html(url, None)
+                    .unwrap()
+                    .contains(&format!("href=\"{url}\""))
+            );
+        }
+        for url in [
+            "https://soundcloud.com/artist/track",
+            "https://soundcloud.com/artist/track/s-private",
+            "https://soundcloud.com/nativerigo/sets/worlds-about-people-lyl-radio",
+            "https://www.soundcloud.com/artist/sets/playlist/s-private?utm_source=test",
+        ] {
+            assert!(is_allowed_embed(url), "{url}");
+            assert!(embed_html(url).unwrap().contains("<iframe"), "{url}");
+        }
+    }
+
+    #[test]
+    fn article_cards_escape_metadata_and_keep_media_separate() {
+        let url = "https://www.phoronix.com/news/Codex-R600-UVD-FIx-Linux-7.5";
+        assert!(web_url(url).is_some());
+        assert!(embed_html(url).is_none());
+        let preview = LinkPreview {
+            title: "<script>alert(1)</script>".into(),
+            image_url: Some("https://example.com/thumbnail.jpg?a=1&b=2".into()),
+        };
+        let html = article_html(url, Some(&preview)).unwrap();
+        assert!(html.contains(&format!("href=\"{url}\"")));
+        assert!(html.contains("&lt;script&gt;"));
+        assert!(html.contains("thumbnail.jpg?a=1&amp;b=2"));
+        assert!(!html.contains("<iframe"));
+        assert!(article_html(url, None).unwrap().contains(url));
+        assert!(article_html("javascript:alert(1)", None).is_none());
+        assert!(embed_html("https://example.com/article?image=pic.jpg").is_none());
+        assert!(
+            embed_html("https://example.com/pic.jpg?v=1")
+                .unwrap()
+                .contains("<img")
+        );
     }
 }

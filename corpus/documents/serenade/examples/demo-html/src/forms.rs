@@ -48,7 +48,7 @@ pub fn build_edit_form(
     let name = format!("edit-{}", post.id);
     let id = post.id.to_string();
     let action = path(routes, "admin_post_edit_post", &[("id", id.as_str())])?;
-    let cancel = path(routes, "feed", &[])?;
+    let cancel = format!("/posts/{}", post.id);
     build_composer_form(
         csrf,
         categories,
@@ -92,7 +92,7 @@ pub fn build_post_bind_form(name: impl Into<String>, categories: &[String]) -> F
         .field_config(
             "body",
             FieldConfig::Hidden(HiddenOptions::default()),
-            not_blank(),
+            vec![],
         )
         .field("embed_url", vec![])
         .field_config("image", FieldConfig::File(image_file_options()), vec![])
@@ -118,7 +118,7 @@ fn build_composer_form(
         .field_config(
             "body",
             FieldConfig::Hidden(HiddenOptions::default()),
-            not_blank(),
+            vec![],
         )
         .field("embed_url", vec![])
         .field_config("image", FieldConfig::File(image_file_options()), vec![])
@@ -154,11 +154,11 @@ fn build_composer_form(
     let emojis = emoji_picker();
     let embed_value = post.and_then(|p| p.embed_url.as_deref()).unwrap_or("");
     let existing_preview =
-        post.and_then(|p| p.image_data.as_deref())
-            .map_or(String::new(), |data| {
+        post.filter(|p| p.has_image)
+            .map_or(String::new(), |post| {
                 format!(
-                    r#"<img class="img-fluid rounded border" alt="current media" src="{src}" />"#,
-                    src = escape_attr(data)
+                    r#"<img class="img-fluid rounded border" alt="current media" src="/posts/{id}/image" />"#,
+                    id = post.id,
                 )
             });
     let initial_attr = post.map_or(String::new(), |p| {
@@ -193,8 +193,9 @@ fn build_composer_form(
   <label class="form-label" for="image">Media (image) - optional</label>
   <div class="composer-file">{image_widget}</div>
   <div id="media-preview" class="mt-2">{existing_preview}</div>
-  <label class="form-label mt-3" for="embed_url">…or paste a link instead</label>
-  <input type="url" class="form-control" id="embed_url" name="embed_url" value="{embed_value}" placeholder="https://… (.mp4, YouTube, .jpg)" />
+  <label class="form-label mt-3" for="embed_url">…or paste an article or media link</label>
+  <input type="url" class="form-control" id="embed_url" name="embed_url" value="{embed_value}" placeholder="https://… (article, YouTube, SoundCloud, image, .mp4)" />
+  <div class="form-text">Articles show a clickable preview with the website's title and thumbnail when available.</div>
 </div>
 
 <div class="mb-3">
@@ -278,11 +279,13 @@ pub fn build_comment_form(
         .iter()
         .find(|field| field.name() == "body")
         .ok_or_else(|| HttpError::failed("missing body field"))?;
-    let body_widget = form_widget(body_field).map_err(|err| HttpError::failed(err.to_string()))?;
+    let body_widget = form_widget(body_field)
+        .map_err(|err| HttpError::failed(err.to_string()))?
+        .replace("id=\"body\"", &format!("id=\"comment-body-{post_id}\""));
     Ok(format!(
         r#"<form method="POST" action="{action}" class="mt-2" data-clitorine-ajax="comment">
 {csrf_field}
-<label class="form-label" for="body">Add a comment (needs approval)</label>
+<label class="form-label" for="comment-body-{post_id}">Add a comment (needs approval)</label>
 <div class="composer-textarea">{body_widget}</div>
 <button type="submit" class="btn btn-sm btn-outline-primary mt-2">Submit comment</button>
 </form>"#,

@@ -1,0 +1,288 @@
+# GPUI backend
+
+Author **Angular-shaped** `.html` / `.scss` templates (the same files as for the
+web). At compile time, rangular lowers them either to **Leptos** (DOM) or to
+**GPUI** (native GPU UI). You choose the backend in `build.rs` or when calling
+the AOT API. Templates are not Leptos-specific markup: they are the rangular
+subset described in [`SPEC.md`](SPEC.md).
+
+## Table of contents
+
+- [When to use GPUI vs Leptos](#when-to-use-gpui-vs-leptos)
+- [Architecture](#architecture)
+- [Dependencies](#dependencies)
+- [Minimal GPUI application](#minimal-gpui-application)
+- [`GpuiHost` and controllers](#gpuihost-and-controllers)
+- [Binding matrix](#binding-matrix)
+- [Compile-time diagnostics](#compile-time-diagnostics)
+- [SCSS styling](#scss-styling)
+- [Projection and slots](#projection-and-slots)
+- [CI, display, and Linux packages](#ci-display-and-linux-packages)
+- [Reference demo](#reference-demo)
+- [Contributing GPUI changes](#contributing-gpui-changes)
+
+## When to use GPUI vs Leptos
+
+| Need | Backend |
+| --- | --- |
+| Browser, wasm, Trunk, SSR, hydration | **Leptos** (default) |
+| Tauri webview desktop | **Leptos** inside the webview (see [README](README.md#shipping-a-desktop-app-with-rangular)) |
+| Native GPU window (no DOM) | **GPUI** (`Backend::Gpui`) |
+
+GPUI apps do not use `wasm-bindgen`, `web-sys`, or document/head templates.
+SSR, hydration, and `<head>` compilation are **Leptos-only** ([`SPEC.md`](SPEC.md)).
+
+## Architecture
+
+```mermaid
+flowchart LR
+  subgraph author [Authoring]
+    html[".html templates"]
+    scss[".scss"]
+    host["Host impl"]
+  end
+  subgraph shared [Shared crates]
+    parser[parser + expr + host]
+    css[rangular-css]
+  end
+  subgraph fork [AOT fork]
+    leptos[lower Leptos]
+    gpui[lower GPUI]
+  end
+  html --> parser
+  scss --> css
+  host --> leptos
+  host --> gpui
+  parser --> leptos
+  parser --> gpui
+  css --> leptos
+  css --> gpui
+  leptos --> dom[DOM / wasm]
+  gpui --> win[native window]
+```
+
+- One parser and Host contract; two emitters.
+- GPUI has no CSSOM at runtime. Component SCSS becomes fluent GPUI builders on
+  each element at AOT time (see [`GPUI-SCSS.md`](GPUI-SCSS.md)).
+- Generated views return `impl gpui::IntoElement` and take `&GpuiHost<H>`.
+
+## Dependencies
+
+GPUI applications depend on **`rangular`** (facade + AOT) and a GPUI stack.
+The reference demo uses **gpui-kit** published on crates.io as the `gpui` crate
+name (ColorPicker and prebuilt GPUI stack):
+
+```toml
+[dependencies]
+gpui = { package = "gpui-kit", version = "0.13" }
+rangular = { path = "../crates/rangular" }
+
+[build-dependencies]
+# Option A (`rangular_build::build`):
+rangular-build = { path = "../crates/rangular-build" }
+# Option B (manual AOT in build.rs, like demo-gpui):
+# rangular = { path = "../crates/rangular" }
+```
+
+Use the repository path crates until crates.io packages ship the GPUI backend
+(`Config::backend` / `Backend::Gpui` and the AOT helpers above).
+
+You do **not** need Leptos, `web-sys`, or Trunk for a GPUI-only app.
+
+Linux **CI / link** packages (Ubuntu, from `.github/workflows/ci.yml`):
+
+`libfontconfig1-dev`, `libxkbcommon-dev`, `libwayland-dev`, `libx11-dev`,
+`libx11-xcb-dev`, `libxcb-render0-dev`, `libxcb-shape0-dev`,
+`libxcb-xfixes0-dev`, `libstdc++-14-dev`
+
+## Minimal GPUI application
+
+### 1. Component files
+
+Same layout as Leptos: `src/components/<name>/<name>.html`, optional
+`<name>.scss`, and a Rust `Host` in `mod.rs`.
+
+### 2. `build.rs`
+
+**Option A – `rangular-build`:**
+
+```rust
+fn main() {
+    rangular_build::build(
+        rangular_build::Config::new("src/components", "style/unused.css")
+            .backend(rangular_build::Backend::Gpui),
+    );
+}
+```
+
+On GPUI, component SCSS is **not** concatenated into `style/unused.css`. It is
+compiled to GPUI style IR and embedded in generated views. The CSS path is a
+build API placeholder; keep a file name for `Config::new`.
+
+GPUI rejects **document** / **head** / **body** template registration
+(`document()`, `head()`, `body()` on `Config`). Use Leptos for full HTML
+documents.
+
+**Option B – manual AOT (like `demo-gpui/build.rs`):**
+
+Put `rangular` under `[build-dependencies]` (not only `[dependencies]`), then:
+
+```rust
+let sheet = rangular::css::compile_scss_to_gpui_best_effort(scss);
+let aot = rangular::aot::compile_named_gpui_with_styles(
+    &html,
+    "src/components/panel/panel.html",
+    "panel_view",
+    Some(&sheet),
+);
+```
+
+### 3. `main.rs` / application entry
+
+```rust
+use gpui::{Application, prelude::*};
+
+mod components;
+
+fn main() {
+    Application::new().run(|cx: &mut gpui::App| {
+        cx.open_window(
+            gpui::WindowOptions::default(),
+            |window, cx| {
+                cx.new(|cx| MyRoot::new(window, cx))
+            },
+        )
+        .unwrap();
+    });
+}
+```
+
+### 4. `include!` generated views
+
+The module that includes generated code must import GPUI traits:
+
+```rust
+use gpui::prelude::*;
+include!(concat!(env!("OUT_DIR"), "/rangular/panel_view.rs"));
+```
+
+Full pattern: [`demo-gpui/src/app/root.rs`](../demo-gpui/src/app/root.rs),
+[`demo-gpui/src/components/item_list/mod.rs`](../demo-gpui/src/components/item_list/mod.rs).
+
+## `GpuiHost` and controllers
+
+Implement [`rangular::host::Host`](../crates/rangular-host) as for the web.
+
+```rust
+use rangular::aot::GpuiHost;
+use rangular::host::Host;
+
+struct MyHost { /* state */ }
+
+impl Host for MyHost {
+    /* get / set / call / eval_* */
+}
+
+// In your GPUI entity constructor:
+let host = GpuiHost::new(MyHost::new());
+host.bind_entity_id(cx.entity_id().as_u64()); // after cx.new(...)
+```
+
+- Use **`GpuiHost<H>`**, not `HostCell` (Leptos).
+- After mutating host state from a handler, call **`cx.notify()`** on the bound
+  entity so GPUI re-renders.
+- Click handlers in generated code clone the host handle and notify the entity.
+
+## Binding matrix
+
+Same `.html` as the web; different lowering. **Partial** means supported with
+platform differences. **Leptos-only** is rejected or N/A on GPUI.
+
+| Construct | Leptos | GPUI |
+| --- | --- | --- |
+| Text / `{{ expr }}` | yes | yes |
+| Elements | HTML tags | `gpui::div` (special cases: `input`, `img`) |
+| `@if` / `@else` | `<Show>` | `FluentBuilder::when` |
+| `@for` | `<For>` | `.children` from `Host::eval_list` |
+| `(click)` | DOM | `.on_click` + `GpuiHost` |
+| `(input)` + banana `[(value)]` on text inputs | DOM | focusable div + keydown + `$bananaSet` |
+| `(change)` + banana `[(checked)]` on checkbox | DOM | click toggle + `$bananaSet` |
+| `(load)` / `(error)` / `(focus)` | DOM | parsed; wire is minimal or host-driven |
+| Other `(event)` names on elements | DOM | **compile error** `RANG411` |
+| `[value]` / `[disabled]` / `[checked]` | DOM | mapped (text/color/checkbox semantics) |
+| `input type="color"` | OS picker | **Partial:** kit `ColorPicker` in demo shell |
+| `[src]` on `img` | DOM | `gpui::img` + asset path |
+| Pipes | yes | yes |
+| `rg-content` / named slots | `Children` | `impl IntoElement` closures + `.child` |
+| `ng-template` / `*ngTemplateOutlet` | yes | yes; bad ref → `RANG402` |
+| Component SCSS / `:host` | CSSOM file | fluent builders at AOT |
+| Document / `<head>` / SSR / hydration | yes | **Leptos-only** (`RANG410` if head mode) |
+
+The [`demo-gpui`](../demo-gpui/) panels exercise this matrix against shared
+`demo-leptos` templates.
+
+## Compile-time diagnostics
+
+These appear when AOT **fails** on a template. They are not runtime bugs in a
+working build.
+
+| Code | Meaning | What you do |
+| --- | --- | --- |
+| **RANG410** | GPUI backend used with **head/document** compile mode | Use Leptos for `<head>` / SSR document templates. Normal GPUI apps never hit this. |
+| **RANG411** | Template uses an **output/event** GPUI does not lower yet (e.g. `(keyup)` on a `div`) | Change the template to a supported binding, or extend `lower/gpui.rs` in the crate. |
+| **RANG402** | `*ngTemplateOutlet` references `ng-template` **#name** that does not exist | Fix the template ref (typo or missing `<ng-template #name>`). |
+| **RANG301+** | SCSS/CSS parse or unsupported selector/property | See [`GPUI-SCSS.md`](GPUI-SCSS.md); use `compile_scss_to_gpui_best_effort` for demo-grade sheets. |
+
+If `demo-gpui` / your `build.rs` succeeds, your templates do not trigger these
+errors.
+
+## SCSS styling
+
+Pipeline and property catalog: **[`GPUI-SCSS.md`](GPUI-SCSS.md)**.
+
+Summary:
+
+- `compile_scss_to_gpui` / `compile_scss_to_gpui_best_effort` → style IR.
+- AOT applies rules per element via `gpui_style_emit` (`.p()`, `.bg()`, …).
+- `@layer` blocks in plain CSS (e.g. `demo-leptos/style/main.css`) are unwrapped
+  during parse so shell rules compile.
+
+## Projection and slots
+
+Default `<rg-content>` becomes a
+`children: impl Fn() -> gpui::AnyElement + Clone + 'static` factory.
+Named `select="header"` becomes `slot_header` with the same shape. Call sites
+pass closures so `@for` / `@if` can build fresh elements per use.
+
+## CI, display, and Linux packages
+
+Interactive window (needs display + GPU or Mesa):
+
+```bash
+make demo-gpui
+make demo-gpui-software   # LIBGL_ALWAYS_SOFTWARE=1, Mesa LLVMpipe (see make/demo.mk)
+```
+
+Compile / clippy without opening a window:
+
+```bash
+make demo-gpui-check
+make demo-gpui-build
+```
+
+Environment for software rendering (from `make/demo.mk`):
+
+`env -u WGPU_BACKEND LIBGL_ALWAYS_SOFTWARE=1 VK_LOADER_DRIVERS_SELECT='*lvp*'`
+
+## Reference demo
+
+[`demo-gpui/README.md`](../demo-gpui/README.md): shared templates from
+`demo-leptos/src/components/`, GPUI hosts under `demo-gpui/src/components/`,
+app shell and CODE rail under `demo-gpui/src/app/`, shell class styles generated
+from `demo-leptos/style/main.css` in `build.rs`.
+
+## Contributing GPUI changes
+
+- Extend lowering: [`crates/rangular-aot/src/lower/gpui.rs`](../crates/rangular-aot/src/lower/gpui.rs) + tests in `rangular-aot`.
+- Extend SCSS emit: [`gpui_style_emit.rs`](../crates/rangular-aot/src/gpui_style_emit.rs) + [`gpui_style.rs`](../crates/rangular-css/src/gpui_style.rs).
+- Run `make demo-gpui-check` and `make lint` / `make test`.

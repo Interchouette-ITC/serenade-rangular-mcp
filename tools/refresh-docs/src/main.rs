@@ -123,12 +123,23 @@ fn include_source(product: &str, path: &str) -> bool {
     };
     let example = match product {
         "serenade" => path.starts_with("examples/"),
-        "rangular" => path.starts_with("demo-leptos/") || path.starts_with("demo-tauri/"),
+        "rangular" => {
+            path.starts_with("demo-leptos/")
+                || path.starts_with("demo-tauri/")
+                || path.starts_with("demo-gpui/")
+        }
         _ => false,
     };
     let generated_example = example
         && source_path.components().any(|component| {
-            matches!(component, Component::Normal(name) if matches!(name.to_str(), Some("dist" | "target" | "node_modules")))
+            matches!(
+                component,
+                Component::Normal(name)
+                    if matches!(
+                        name.to_str(),
+                        Some("dist" | "target" | "node_modules" | "gen")
+                    )
+            )
         });
     (markdown && (documentation || crate_readme))
         || (example
@@ -226,6 +237,91 @@ struct Inventory {
     contents: BTreeMap<String, Vec<u8>>,
 }
 
+fn ingest_source_file(
+    product: &str,
+    path: &str,
+    data: Vec<u8>,
+    inventory: &mut Inventory,
+) -> anyhow::Result<()> {
+    let text = std::str::from_utf8(&data).with_context(|| format!("{path} is not UTF-8"))?;
+    validate_source(product, path, text)?;
+    let title = text
+        .lines()
+        .find_map(|line| line.strip_prefix("# "))
+        .unwrap_or_else(|| {
+            Path::new(path)
+                .file_name()
+                .and_then(|s| s.to_str())
+                .unwrap_or(path)
+        })
+        .trim();
+    let corpus_path = path
+        .strip_prefix("docs/astro/src/content/docs/")
+        .map_or_else(|| path.to_owned(), |relative| format!("guides/{relative}"));
+    let id = format!("{product}/{corpus_path}");
+    let hash = Sha256::digest(&data)
+        .iter()
+        .fold(String::with_capacity(64), |mut output, byte| {
+            write!(output, "{byte:02x}").expect("writing to a string cannot fail");
+            output
+        });
+    inventory
+        .documents
+        .retain(|item| item["id"].as_str() != Some(id.as_str()));
+    inventory.documents.push(json!({
+        "id": id,
+        "product": product,
+        "path": path,
+        "title": title,
+        "sha256": hash
+    }));
+    inventory.contents.insert(id, data);
+    Ok(())
+}
+
+fn overlay_local_tree(product: &str, root: &Path, inventory: &mut Inventory) -> anyhow::Result<()> {
+    fn walk(
+        product: &str,
+        root: &Path,
+        relative: &Path,
+        inventory: &mut Inventory,
+    ) -> anyhow::Result<()> {
+        for entry in fs::read_dir(root.join(relative))
+            .with_context(|| format!("read {}", relative.display()))?
+        {
+            let entry = entry?;
+            let file_name = entry.file_name();
+            let file_name = file_name.to_string_lossy();
+            if matches!(
+                file_name.as_ref(),
+                "target" | "node_modules" | "dist" | ".git" | ".cursor"
+            ) {
+                continue;
+            }
+            let path = relative.join(file_name.as_ref());
+            if entry.file_type()?.is_dir() {
+                walk(product, root, &path, inventory)?;
+                continue;
+            }
+            let path = path
+                .to_str()
+                .with_context(|| format!("non-UTF-8 path under {}", root.display()))?;
+            if !include_source(product, path) {
+                continue;
+            }
+            let data = fs::read(root.join(path)).with_context(|| format!("read {path}"))?;
+            ingest_source_file(product, path, data, inventory)?;
+        }
+        Ok(())
+    }
+    for prefix in ["docs", "crates", "demo-gpui", "demo-leptos", "demo-tauri"] {
+        if root.join(prefix).is_dir() {
+            walk(product, root, Path::new(prefix), inventory)?;
+        }
+    }
+    Ok(())
+}
+
 fn refresh_product(
     product: &str,
     repository: &str,
@@ -268,37 +364,7 @@ fn refresh_product(
         }
         let mut data = Vec::new();
         item.read_to_end(&mut data)?;
-        let text = std::str::from_utf8(&data).with_context(|| format!("{path} is not UTF-8"))?;
-        validate_source(product, path, text)?;
-        let title = text
-            .lines()
-            .find_map(|line| line.strip_prefix("# "))
-            .unwrap_or_else(|| {
-                Path::new(path)
-                    .file_name()
-                    .and_then(|s| s.to_str())
-                    .unwrap_or(path)
-            })
-            .trim();
-        let corpus_path = path
-            .strip_prefix("docs/astro/src/content/docs/")
-            .map_or_else(|| path.to_owned(), |relative| format!("guides/{relative}"));
-        let id = format!("{product}/{corpus_path}");
-        let hash =
-            Sha256::digest(&data)
-                .iter()
-                .fold(String::with_capacity(64), |mut output, byte| {
-                    write!(output, "{byte:02x}").expect("writing to a string cannot fail");
-                    output
-                });
-        inventory.documents.push(json!({
-            "id": id,
-            "product": product,
-            "path": path,
-            "title": title,
-            "sha256": hash
-        }));
-        inventory.contents.insert(id, data);
+        ingest_source_file(product, path, data, inventory)?;
     }
     ensure!(
         inventory.documents.len() > before,
@@ -347,6 +413,24 @@ fn main() -> anyhow::Result<()> {
     let mut inventory = Inventory::default();
     refresh_product("serenade", "Serenade", &serenade, &mut inventory)?;
     refresh_product("rangular", "rangular", &rangular, &mut inventory)?;
+    if let Ok(local) = std::env::var("RANGULAR_LOCAL_ROOT") {
+        let local_root = Path::new(&local);
+        ensure!(
+            local_root.is_dir(),
+            "RANGULAR_LOCAL_ROOT is not a directory"
+        );
+        overlay_local_tree("rangular", local_root, &mut inventory)?;
+    }
+    for required in [
+        "rangular/docs/GPUI.md",
+        "rangular/docs/GPUI-SCSS.md",
+        "rangular/demo-gpui/README.md",
+    ] {
+        ensure!(
+            inventory.contents.contains_key(required),
+            "missing required corpus document {required} after refresh"
+        );
+    }
     update_parser(root, version)?;
     check_published_sources(root, &parser_release.revision, version)?;
     let Inventory {
@@ -368,8 +452,14 @@ fn main() -> anyhow::Result<()> {
                 .context("missing previous document ID")?;
             ensure!(safe_path(id), "unsafe old document path: {id}");
             if !contents.contains_key(id) {
-                fs::remove_file(output.join(id))
-                    .with_context(|| format!("remove obsolete {id}"))?;
+                let path = output.join(id);
+                match fs::remove_file(&path) {
+                    Ok(()) => {}
+                    Err(error) if error.kind() == std::io::ErrorKind::NotFound => {}
+                    Err(error) => {
+                        return Err(error).with_context(|| format!("remove obsolete {id}"));
+                    }
+                }
             }
         }
     }
@@ -443,12 +533,16 @@ mod tests {
             ("serenade", "docs-dev/FORMS.md"),
             ("serenade", "crates/serenade-form/README.md"),
             ("rangular", "docs/SPEC.md"),
+            ("rangular", "docs/GPUI.md"),
+            ("rangular", "demo-gpui/src/app/root.rs"),
             ("rangular", "crates/rangular-build/README.md"),
         ] {
             assert!(include_source(product, path), "{product}: {path}");
         }
         assert!(!include_source("serenade", "docs/astro/package.json"));
         assert!(!include_source("rangular", "demo-leptos/Cargo.toml"));
+        assert!(!include_source("rangular", "demo-gpui/Cargo.toml"));
+        assert!(include_source("rangular", "docs/GPUI-SCSS.md"));
     }
 
     #[test]
@@ -491,6 +585,7 @@ mod tests {
             "examples/demo-monorepo/apps/demo-spa/dist/index.html",
             "examples/demo-html/target/generated.rs",
             "demo-leptos/node_modules/dependency/index.js",
+            "demo-tauri/src/gen/schemas/desktop-schema.json",
         ] {
             let product = if path.starts_with("examples/") {
                 "serenade"

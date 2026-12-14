@@ -16,6 +16,9 @@ cargo run -p serenade-demo-html
 
 Open <http://127.0.0.1:8080/>.
 
+Click a post image to view it at its original size in a modal. Images larger
+than the viewport can be scrolled; the image link also works without JavaScript.
+
 ### Docker
 
 From the repository root, build and run MyFeed with Compose:
@@ -48,6 +51,26 @@ database. To preview the starter post in a fresh database without replacing your
 MYFEED_DB=/tmp/demo-html-preview.sqlite make html
 ```
 
+To customize the appearance without changing the shared app, set
+`MYFEED_THEME_CSS` to a readable CSS file. It is appended after the built-in
+theme; changes are served on refresh without restarting the server. An invalid
+path is reported at startup, and a file that becomes unreadable returns an
+explicit error instead of silently using the default theme. If a `favicon.ico`
+file exists alongside the configured stylesheet at startup, MyFeed serves it
+instead of the default icon.
+
+Theme assets placed alongside the stylesheet can be referenced as
+`/assets/theme/filename.webp` or `/assets/theme/filename.js` (PNG, JPEG, WebP,
+GIF and JavaScript are supported). These files are public; images are cached
+with revalidation, while JavaScript is served without caching. Filenames use
+letters, digits, hyphens or underscores before the extension. Symbolic links
+are not served. Only use JavaScript from trusted sources.
+
+If `header.webp` exists alongside the configured theme stylesheet at startup,
+it is preloaded on full feed and search pages. Set `MYFEED_THEME_PRELOAD_IMAGE`
+to a different theme image filename to override it. This requires
+`MYFEED_THEME_CSS` and should match the image used by the theme.
+
 ### Optional performance profiling
 
 Default builds (and CI) do **not** enable hotpath. For a local function-timing report:
@@ -63,7 +86,11 @@ See [`docs-dev/PERF.md`](../../docs-dev/PERF.md) and [hotpath.rs](https://hotpat
 | `MYFEED_BIND`        | `127.0.0.1:8080`   | Listen address                       |
 | `MYFEED_CSRF_SECRET` | (dev secret)       | HMAC CSRF key                        |
 | `MYFEED_ADMIN_TOKEN` | `myfeed-dev-admin` | Admin sign-in token                  |
+| `MYFEED_ADMIN_PATH`  | `admin`            | Admin URL segment; hides public admin links when changed |
 | `MYFEED_DB`          | `.myfeed.sqlite`   | SQLite file (posts survive restarts) |
+| `MYFEED_THEME_CSS`   | (unset)            | Optional CSS file appended to MyFeed |
+| `MYFEED_THEME_PRELOAD_IMAGE` | `header.webp` if present | Override the theme image preloaded on public headers |
+| `MYFEED_FOOTER_FILE` | (unset)            | Optional trusted HTML file for the feed footer |
 
 ## What you get
 
@@ -71,7 +98,8 @@ See [`docs-dev/PERF.md`](../../docs-dev/PERF.md) and [hotpath.rs](https://hotpat
 - Composer opens from the top input (Bootstrap collapse)
 - Quill WYSIWYG (bold / lists / links) + emoji toolbar icon
 - Optional image upload (up to 1 MiB) / YouTube / SoundCloud / `.mp4` / image URL
-- Public likes; comments pending until approved
+- SoundCloud tracks and playlists embed a player; profiles and other pages use link previews.
+- Public likes; visitor posts and comments are pending until approved
 - `/admin` cookie login, moderation queue
 - Category CRUD via `serenade-admin` (`/admin/categories`)
 - Admin Edit / Delete on each post (after sign-in); posts show date
@@ -79,7 +107,10 @@ See [`docs-dev/PERF.md`](../../docs-dev/PERF.md) and [hotpath.rs](https://hotpat
 
 ## Admin
 
-Open `/admin`, enter the token (default `myfeed-dev-admin`). Approve comments, manage categories under `/admin/categories` (list / new / edit / delete with CSRF), edit or delete posts. Bearer still works for scripts.
+Open `/admin`, enter the token (default `myfeed-dev-admin`). Approve or reject visitor posts and comments, manage categories under `/admin/categories` (list / new / edit / delete with CSRF), edit or delete posts. Posts submitted while signed in as admin appear immediately. Bearer still works for scripts.
+When `MYFEED_ADMIN_PATH` is set to a different segment, use that segment instead
+of `admin` for the whole admin area. The URL is not authentication; set a strong
+admin token.
 
 ## Stack
 

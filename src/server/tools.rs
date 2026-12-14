@@ -154,7 +154,7 @@ impl DocsServer {
     }
 
     #[tool(
-        description = "Get actionable, source-backed steps for creating a Serenade app, choosing a web mode, or building a Rangular component.",
+        description = "Get actionable, source-backed steps for creating a Serenade app, choosing a web mode, building a Rangular Leptos component, or a Rangular GPUI native app.",
         annotations(read_only_hint = true)
     )]
     async fn get_coding_guide(
