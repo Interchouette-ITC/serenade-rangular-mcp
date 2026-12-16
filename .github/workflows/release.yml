@@ -97,6 +97,9 @@ jobs:
           - os: macos-latest
             target: aarch64-apple-darwin
             extension: ""
+          - os: macos-15-intel
+            target: x86_64-apple-darwin
+            extension: ""
     defaults:
       run:
         shell: bash
@@ -109,13 +112,18 @@ jobs:
           ref: ${{ needs.build.outputs.commit }}
           persist-credentials: false
       - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: ${{ matrix.target }}
       - uses: Swatinem/rust-cache@v2
       - name: Verify target
         env:
           TARGET: ${{ matrix.target }}
         run: |
           test "$(rustc -vV | sed -n 's/^host: //p')" = "$TARGET"
-      - run: cargo build --release --locked --bin serenade-rangular-mcp
+      - name: Build release binary
+        env:
+          TARGET: ${{ matrix.target }}
+        run: cargo build --release --locked --bin serenade-rangular-mcp --target "$TARGET"
       - name: Package and smoke-test binary
         env:
           TAG: ${{ needs.build.outputs.tag }}
@@ -126,7 +134,7 @@ jobs:
           set -euo pipefail
           mkdir -p dist
           NAME="serenade-rangular-mcp-${TAG}-${TARGET}${EXTENSION}"
-          cp "target/release/serenade-rangular-mcp${EXTENSION}" "dist/$NAME"
+          cp "target/${TARGET}/release/serenade-rangular-mcp${EXTENSION}" "dist/$NAME"
           "dist/$NAME" --version
           cd dist
           if [ "$RUNNER_OS" = macOS ]; then
