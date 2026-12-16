@@ -94,7 +94,9 @@ jobs:
           - os: windows-latest
             target: x86_64-pc-windows-msvc
             extension: .exe
-          # ARM labels (macos-15 / macos-latest) queue with no runner; use intel.
+          - os: macos-latest
+            target: aarch64-apple-darwin
+            extension: ""
           - os: macos-15-intel
             target: x86_64-apple-darwin
             extension: ""
