@@ -94,10 +94,11 @@ jobs:
           - os: windows-latest
             target: x86_64-pc-windows-msvc
             extension: .exe
-          # macos-15 / macos-latest (ARM) often sit queued; intel runners have capacity.
-          # Cross-compile aarch64 from macos-15-intel (same asset triple as prior releases).
-          - os: macos-15-intel
+          - os: macos-latest
             target: aarch64-apple-darwin
+            extension: ""
+          - os: macos-15-intel
+            target: x86_64-apple-darwin
             extension: ""
     defaults:
       run:
@@ -114,8 +115,7 @@ jobs:
         with:
           targets: ${{ matrix.target }}
       - uses: Swatinem/rust-cache@v2
-      - name: Verify native target
-        if: runner.os == 'Windows'
+      - name: Verify target
         env:
           TARGET: ${{ matrix.target }}
         run: |
@@ -135,10 +135,7 @@ jobs:
           mkdir -p dist
           NAME="serenade-rangular-mcp-${TAG}-${TARGET}${EXTENSION}"
           cp "target/${TARGET}/release/serenade-rangular-mcp${EXTENSION}" "dist/$NAME"
-          HOST="$(rustc -vV | sed -n 's/^host: //p')"
-          if [ "$HOST" = "$TARGET" ]; then
-            "dist/$NAME" --version
-          fi
+          "dist/$NAME" --version
           cd dist
           if [ "$RUNNER_OS" = macOS ]; then
             shasum -a 256 "$NAME" > "$NAME.sha256"
