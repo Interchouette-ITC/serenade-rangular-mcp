@@ -949,7 +949,7 @@
       "id": "rangular/docs/GPUI.md",
       "path": "docs/GPUI.md",
       "product": "rangular",
-      "sha256": "0e409fa7a83b48b9881e031aaaa286f49f9cb134458b3ef273136e31455935cc",
+      "sha256": "0cbbe0ac5d9be1c732204f23418b1c3fb5e0be9879c032e760e13328734e2853",
       "title": "GPUI backend"
     },
     {
@@ -963,7 +963,7 @@
       "id": "rangular/docs/README.md",
       "path": "docs/README.md",
       "product": "rangular",
-      "sha256": "42683685ed7533139966b4d8c5c8a59d830bd56c685079b1ae99a43b989cded9",
+      "sha256": "0f4340cab9edc737b00ca22d4a5f177f8e8cc0a6daa97735c342d04a6dd7032f",
       "title": "rangular"
     },
     {
@@ -2077,7 +2077,7 @@
       "path": "docs/astro/src/content/docs/concepts/architecture.md",
       "product": "serenade",
       "sha256": "a1d6aa4a0bbea63cc60a21c386d9c905ae5b6b2bbcf3d824bc4bdca164e5cb26",
-      "title": "What if Symfony’s architectural ideas were built for Rust?"
+      "title": "What if Symfony\u2019s architectural ideas were built for Rust?"
     },
     {
       "id": "serenade/guides/concepts/bundles.md",

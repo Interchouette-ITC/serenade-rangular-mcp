@@ -157,7 +157,7 @@ window instead of Leptos. Full guide: [`GPUI.md`](GPUI.md) and
 ```toml
 [dependencies]
 gpui = { package = "gpui-kit", version = "1" }
-rangular = { version = "1.2.0", features = ["gpui"] }
+rangular = { version = "1.2.1", features = ["gpui"] }
 
 [build-dependencies]
 rangular-build = "1.2.1"

@@ -78,13 +78,13 @@ name (ColorPicker and prebuilt GPUI stack):
 gpui = { package = "gpui-kit", version = "1" }
 # Runtime helpers (`once_slot`, `title_tooltip`, `kit`, `on_action`) need the
 # `gpui` feature.
-rangular = { version = "1.2.0", features = ["gpui"] }
+rangular = { version = "1.2.1", features = ["gpui"] }
 
 [build-dependencies]
 # Option A (`rangular_build::build`):
-rangular-build = "1.2.0"
+rangular-build = "1.2.1"
 # Option B (manual AOT in build.rs, like demo-gpui):
-# rangular = { version = "1.2.0", features = ["gpui"] }
+# rangular = { version = "1.2.1", features = ["gpui"] }
 ```
 
 From a checkout or unreleased git tip, use path or git deps instead of the
@@ -229,7 +229,7 @@ platform differences. **Leptos-only** is rejected or N/A on GPUI.
 | Other `(event)` names on elements                                                               | DOM             | **compile error** `RANG411`                                                                                                                                                        |
 | `[value]` / `[disabled]` / `[checked]`                                                          | DOM             | mapped (text/color/checkbox and Kit switch semantics)                                                                                                                              |
 | `[title]`                                                                                       | DOM             | `title_tooltip` everywhere (Kit button/switch: wrapper `div`)                                                                                                                      |
-| Kit `<button>` / `<switch>`                                                                     | n/a (GPUI-only) | gpui-kit controls (`label`, `icon`, `size`, `loading`, `disabled`, `checked`, click/change)                                                                                        |
+| Kit `<button>` / `<switch>`                                                                     | n/a (GPUI-only) | gpui-kit controls (`label`, `icon`, `size`, `loading`, `disabled`, `checked`, click/change); switch with change/click must bind `[checked]` or `[(checked)]` or emit **`RANG411`** |
 | `[placeholder]`                                                                                 | DOM             | muted child text (with `[value]`: when empty)                                                                                                                                      |
 | `[style.width]` / `[style.height]` (and min/max; `.px` / `.%` / `.vw` / `.vh` / `.em` / `.rem`) | DOM             | length → `gpui::px` / `gpui::relative` (`em`/`rem` × 16; `%`/`vw`/`vh` are **parent-relative** fractions today, not window viewport); bare unknown / non-finite skip (not `px(0)`) |
 | `[style.color]` / `[style.background]` / `[style.background-color]`                             | DOM             | `.text_color` / `.bg` via `parse_style_color` (hex + CSS named colors; Angular unit suffixes ignored; 8-digit `#RRGGBBAA` keeps RGB and discards alpha today)                      |
