@@ -6,6 +6,13 @@ and the project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.
 
 ## [Unreleased]
 
+## [1.1.1]
+
+### Changed
+
+- Refresh the embedded corpus from current Serenade and rangular `dev` trees.
+- Pin template validation to crates.io `rangular-parser` **1.2.1**.
+
 ## [1.1.0]
 
 ### Added

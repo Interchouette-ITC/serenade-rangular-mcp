@@ -11,7 +11,7 @@
       "id": "rangular/crates/rangular-build/README.md",
       "path": "crates/rangular-build/README.md",
       "product": "rangular",
-      "sha256": "dc07417fcf5db7d5728048eee14975545652cae40dbdd059777bf0ba078f9347",
+      "sha256": "6f2b6e243b354f5ce47b82d672bc403a82d87d3172a428309f3c568b0f9d627f",
       "title": "rangular-build"
     },
     {
@@ -60,7 +60,7 @@
       "id": "rangular/crates/rangular/README.md",
       "path": "crates/rangular/README.md",
       "product": "rangular",
-      "sha256": "c515cff1d8e0980dbfc5d0f97757b0bff700baed6d860db4e671e1bc087ca924",
+      "sha256": "16854de0c7735770000b45a96ccb9e3eea119eef34cfbeaef41aa1f20c1a1962",
       "title": "rangular"
     },
     {
@@ -74,14 +74,28 @@
       "id": "rangular/demo-gpui/build.rs",
       "path": "demo-gpui/build.rs",
       "product": "rangular",
-      "sha256": "a5bcf8592e474411b6ae8a8d4cdc0c60871e4b66468253b5133b78ef1a62e765",
+      "sha256": "ecf7d391710e4307c8d682f148a1eb1e5a40735c95df7c054f5a93e41cd63808",
       "title": "build.rs"
+    },
+    {
+      "id": "rangular/demo-gpui/fixtures/kit-controls.html",
+      "path": "demo-gpui/fixtures/kit-controls.html",
+      "product": "rangular",
+      "sha256": "ce3250e175bde411771b36db74028cde76d7817428e000653f4632cb5f2f1aa7",
+      "title": "kit-controls.html"
+    },
+    {
+      "id": "rangular/demo-gpui/fixtures/kit-controls.scss",
+      "path": "demo-gpui/fixtures/kit-controls.scss",
+      "product": "rangular",
+      "sha256": "7ce5b03b6092f06119ebdf0319662817729928e0b15e54f2bb2fdb3203a3513c",
+      "title": "kit-controls.scss"
     },
     {
       "id": "rangular/demo-gpui/src/app/hero.rs",
       "path": "demo-gpui/src/app/hero.rs",
       "product": "rangular",
-      "sha256": "27ef2b4b79398a75e210f7b2e4d33d48543bb0b63cff079713cf5938a5d0d932",
+      "sha256": "376c1f0cdb583dc53c90cddbb3df9668cfa88aed4498e7a8635bc61c6a5f1ac1",
       "title": "hero.rs"
     },
     {
@@ -305,7 +319,7 @@
       "id": "rangular/demo-gpui/src/slot_ident_edges.rs",
       "path": "demo-gpui/src/slot_ident_edges.rs",
       "product": "rangular",
-      "sha256": "41389dc59e4b2b46dcd3ec608d7e994513f509e330f55515aff394435ada95ac",
+      "sha256": "5a8ba991fb17fee0f121e78cf1f399448e1be54105f00ab69b3cfd78c933d894",
       "title": "slot_ident_edges.rs"
     },
     {
@@ -858,7 +872,7 @@
       "id": "rangular/demo-leptos/style/main.css",
       "path": "demo-leptos/style/main.css",
       "product": "rangular",
-      "sha256": "dbaddd138061033e58675e2cc82339fb1292cddd6fcf3f2918d08fad39148d5b",
+      "sha256": "51fa90efc9b666ac81348869f04de5e4135e2579f261f7bcfa1d5683e4bcdba6",
       "title": "main.css"
     },
     {
@@ -914,28 +928,28 @@
       "id": "rangular/demo-tauri/src/tauri.conf.json",
       "path": "demo-tauri/src/tauri.conf.json",
       "product": "rangular",
-      "sha256": "d3d024b33a0318211675e7b42e404d4c1f7b9ab4f8a3ceaaccf72049f310d0a0",
+      "sha256": "999a7c052d0c71128e7e77c01f67a0dacbeca056fd9323f9a9a52e2cb5a1a415",
       "title": "tauri.conf.json"
     },
     {
       "id": "rangular/docs/CHANGELOG.md",
       "path": "docs/CHANGELOG.md",
       "product": "rangular",
-      "sha256": "a1f7cee08a002c5470c922f33696049ca33c9988ff5608ad57c5bfa08d469133",
+      "sha256": "31aa570e32600e80dfce6463b4ed47ea557d8d41017e8b8ed791226abb7065ab",
       "title": "Changelog"
     },
     {
       "id": "rangular/docs/GPUI-SCSS.md",
       "path": "docs/GPUI-SCSS.md",
       "product": "rangular",
-      "sha256": "e0f47fdb08b6644bb359f29c9dc23cd2760237ad73b21366caaba7459864993d",
+      "sha256": "caff0e5b353ab5881f6385d9f0a422878dd4174e2d5d7b75e239b1086bf4de18",
       "title": "GPUI SCSS and CSS bridge"
     },
     {
       "id": "rangular/docs/GPUI.md",
       "path": "docs/GPUI.md",
       "product": "rangular",
-      "sha256": "47aa068a1dd288b0e7ffcd28ddc822a4f49475c0d2c6df172860b66f6c67d191",
+      "sha256": "0e409fa7a83b48b9881e031aaaa286f49f9cb134458b3ef273136e31455935cc",
       "title": "GPUI backend"
     },
     {
@@ -949,7 +963,7 @@
       "id": "rangular/docs/README.md",
       "path": "docs/README.md",
       "product": "rangular",
-      "sha256": "0764a1103b561650d1d9d659d6b9b93c7e6ba88c3eb8984002bef9a57d7d8020",
+      "sha256": "42683685ed7533139966b4d8c5c8a59d830bd56c685079b1ae99a43b989cded9",
       "title": "rangular"
     },
     {
@@ -2174,10 +2188,10 @@
   "products": {
     "rangular": {
       "repository": "https://github.com/Interchouette-ITC/rangular",
-      "revision": "2169787c7e097acd9e5c5ddb1f604fe88d4bf41c",
+      "revision": "b35b2ee9602bb82a0a65b942c822646919878aa6",
       "status": "development snapshot",
       "tag": null,
-      "version": "1.2.0"
+      "version": "1.2.1"
     },
     "serenade": {
       "repository": "https://github.com/Interchouette-ITC/Serenade",

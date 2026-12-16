@@ -1010,27 +1010,27 @@ checksum = "63b8176103e19a2643978565ca18b50549f6101881c443590420e4dc998a3c69"
 
 [[package]]
 name = "rangular-expr"
-version = "1.2.0"
+version = "1.2.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "e9ce93d506263d650655091370955ffbf2e3bd6ddbc90137c49adcfc09d479bd"
+checksum = "a4e4c363a59820c1c3ab3aa70e0f4936618b1701c43f9c47b13ae7d10ca103f0"
 dependencies = [
  "rangular-host",
 ]
 
 [[package]]
 name = "rangular-host"
-version = "1.2.0"
+version = "1.2.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "86e1fdf6cfa21dfd3fad9968a2bbc2037483867570a905fe265a23587d19e463"
+checksum = "db167eec7036b5564e6c7d03b15afefd06f1393c9ad792caa74cb736565e72c8"
 dependencies = [
  "regex",
 ]
 
 [[package]]
 name = "rangular-parser"
-version = "1.2.0"
+version = "1.2.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "c9c770234cdeae43b958e3ae808a772b8610cebcc938e47e7ee65dc44ed2ed88"
+checksum = "cb83f9a2877571de6af0f3038d8698b0ecb4983ef171de04ee2948f18602ad61"
 dependencies = [
  "rangular-expr",
 ]
@@ -1303,7 +1303,7 @@ dependencies = [
 
 [[package]]
 name = "serenade-rangular-mcp"
-version = "1.1.0"
+version = "1.1.1"
 dependencies = [
  "anyhow",
  "axum",
