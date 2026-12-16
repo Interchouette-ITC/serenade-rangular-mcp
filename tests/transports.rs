@@ -1,3 +1,6 @@
+//! Integration tests for stdio and HTTP MCP transports.
+#![allow(clippy::significant_drop_tightening)]
+
 use std::{
     io::{Read, Write},
     net::{SocketAddr, TcpStream as StdTcpStream},
@@ -286,8 +289,8 @@ async fn exercise_documents(client: &Peer<RoleClient>) -> anyhow::Result<()> {
     let guide = rangular_guide["markdown"]
         .as_str()
         .context("Rangular guide")?;
-    assert!(guide.contains("rangular = \"1.1.0\""));
-    assert!(guide.contains("rangular-build = \"1.1.0\""));
+    assert!(guide.contains("rangular = \"1.2.0\""));
+    assert!(guide.contains("rangular-build = \"1.2.0\""));
     let section = doc["sections"][0]["id"].as_str().context("section ID")?;
     let section_content = call(
         client,
@@ -390,7 +393,7 @@ async fn exercise_validation(client: &Peer<RoleClient>) -> anyhow::Result<()> {
     )
     .await?;
     assert_eq!(good["valid"], true);
-    assert_eq!(good["version"]["version"], "1.1.0");
+    assert_eq!(good["version"]["version"], "1.2.0");
     assert_eq!(good["version"]["status"], "crates.io release");
     assert_eq!(
         good["documentation_version"]["status"],
