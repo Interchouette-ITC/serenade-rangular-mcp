@@ -1303,7 +1303,7 @@ dependencies = [
 
 [[package]]
 name = "serenade-rangular-mcp"
-version = "1.0.1"
+version = "1.1.0"
 dependencies = [
  "anyhow",
  "axum",
