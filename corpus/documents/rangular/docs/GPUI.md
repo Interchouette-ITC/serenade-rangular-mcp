@@ -74,18 +74,22 @@ name (ColorPicker and prebuilt GPUI stack):
 
 ```toml
 [dependencies]
-gpui = { package = "gpui-kit", version = "0.13" }
-rangular = { path = "../crates/rangular" }
+# Kit 1.0 pulls a matching GPUI 0.3 stack. Crate name stays `gpui` for AOT.
+gpui = { package = "gpui-kit", version = "1" }
+# Runtime helpers (`once_slot`, `title_tooltip`) need the `gpui` feature.
+rangular = { version = "1.2.0", features = ["gpui"] }
 
 [build-dependencies]
 # Option A (`rangular_build::build`):
-rangular-build = { path = "../crates/rangular-build" }
+rangular-build = "1.2.0"
 # Option B (manual AOT in build.rs, like demo-gpui):
-# rangular = { path = "../crates/rangular" }
+# rangular = { version = "1.2.0", features = ["gpui"] }
 ```
 
-Use the repository path crates until crates.io packages ship the GPUI backend
-(`Config::backend` / `Backend::Gpui` and the AOT helpers above).
+From a checkout or unreleased git tip, use path or git deps instead of the
+version pins above. Select `Backend::Gpui` in `build.rs`. A generated `[title]`
+calls `rangular::gpui::title_tooltip`; without `features = ["gpui"]` rustc
+reports E0433 and names the missing feature.
 
 You do **not** need Leptos, `web-sys`, or Trunk for a GPUI-only app.
 
@@ -202,18 +206,24 @@ platform differences. **Leptos-only** is rejected or N/A on GPUI.
 | --- | --- | --- |
 | Text / `{{ expr }}` | yes | yes |
 | Elements | HTML tags | `gpui::div` (special cases: `input`, `img`) |
-| `@if` / `@else` | `<Show>` | `FluentBuilder::when` |
-| `@for` | `<For>` | `.children` from `Host::eval_list` |
+| `@if` / `@else` | `<Show>` | branch `IntoElement` / `gpui::Empty` (no empty wrapper gap) |
+| `@for` | `<For>` | `.children` from `Host::eval_list`; track key for element ids |
 | `(click)` | DOM | `.on_click` + `GpuiHost` |
 | `(input)` + banana `[(value)]` on text inputs | DOM | focusable div + keydown + `$bananaSet` |
 | `(change)` + banana `[(checked)]` on checkbox | DOM | click toggle + `$bananaSet` |
 | `(load)` / `(error)` / `(focus)` | DOM | parsed; wire is minimal or host-driven |
 | Other `(event)` names on elements | DOM | **compile error** `RANG411` |
 | `[value]` / `[disabled]` / `[checked]` | DOM | mapped (text/color/checkbox semantics) |
+| `[title]` | DOM | `.tooltip` with host string |
+| `[placeholder]` | DOM | muted child text (with `[value]`: when empty) |
+| `[style.width]` / `[style.height]` (and min/max; `.px` / `.%` / `.vw` / `.vh` / `.em` / `.rem`) | DOM | length → `gpui::px` / `gpui::relative` (`em`/`rem` × 16; `%`/`vw`/`vh` are **parent-relative** fractions today, not window viewport); bare unknown / non-finite skip (not `px(0)`) |
+| `[style.color]` / `[style.background]` / `[style.background-color]` | DOM | `.text_color` / `.bg` via `parse_style_color` (hex + CSS named colors; Angular unit suffixes ignored; 8-digit `#RRGGBBAA` keeps RGB and discards alpha today) |
+| Other `[style.*]` props/units (e.g. `[style.opacity]`, `[style.height.pt]`) | DOM | **`RANG411`** (not applied) |
+| `input type="password"` | DOM | **`RANG411`**; use a native masked control + `once_slot` |
 | `input type="color"` | OS picker | **Partial:** kit `ColorPicker` in demo shell |
 | `[src]` on `img` | DOM | `gpui::img` + asset path |
 | Pipes | yes | yes |
-| `rg-content` / named slots | `Children` | `impl IntoElement` closures + `.child` |
+| `rg-content` / named slots | `Children` | `Fn(&str, usize, &str) -> AnyElement` factories + optional `*Slots` struct |
 | `ng-template` / `*ngTemplateOutlet` | yes | yes; bad ref → `RANG402` |
 | Component SCSS / `:host` | CSSOM file | fluent builders at AOT |
 | Document / `<head>` / SSR / hydration | yes | **Leptos-only** (`RANG410` if head mode) |
@@ -229,7 +239,8 @@ working build.
 | Code | Meaning | What you do |
 | --- | --- | --- |
 | **RANG410** | GPUI backend used with **head/document** compile mode | Use Leptos for `<head>` / SSR document templates. Normal GPUI apps never hit this. |
-| **RANG411** | Template uses an **output/event** GPUI does not lower yet (e.g. `(keyup)` on a `div`) | Change the template to a supported binding, or extend `lower/gpui.rs` in the crate. |
+| **RANG411** | Unsupported GPUI event/control/property/style (e.g. `(keyup)`, `[style.opacity]`, `input type="password"`) | Use a supported binding, or a native control via `rangular::gpui::once_slot` (feature `gpui`). |
+| **RANG324** | Strict SCSS: property/pseudo accepted in IR but not emitted (e.g. `overflow-y`, `:hover`) | Drop the rule, switch to best-effort sheets, or extend emit. |
 | **RANG402** | `*ngTemplateOutlet` references `ng-template` **#name** that does not exist | Fix the template ref (typo or missing `<ng-template #name>`). |
 | **RANG301+** | SCSS/CSS parse or unsupported selector/property | See [`GPUI-SCSS.md`](GPUI-SCSS.md); use `compile_scss_to_gpui_best_effort` for demo-grade sheets. |
 
@@ -250,9 +261,103 @@ Summary:
 ## Projection and slots
 
 Default `<rg-content>` becomes a
-`children: impl Fn() -> gpui::AnyElement + Clone + 'static` factory.
-Named `select="header"` becomes `slot_header` with the same shape. Call sites
-pass closures so `@for` / `@if` can build fresh elements per use.
+`children: impl Fn(&str, usize, &str) -> gpui::AnyElement + Clone + 'static`
+factory (`item`, `index`, `track_key`). Outside `@for`, generated calls pass
+`("", 0, "")`. Named selects become positional parameters `slot_0`, `slot_1`, …
+in document order (index-based so pedantic Clippy does not flag similar stems
+such as `slot_123` / `slot_n123`).
+
+Templates with named selects also generate a `*Slots` struct and a
+`*_view_slots(host, slots)` entry; the positional multi-arg view remains when
+arity allows. Struct fields use the select stem **without** the `slot_` prefix
+(`header`, `page`, `footer`, `n123`, plus `children` when a default projection
+exists). The slots entry forwards `slots.header` into the matching positional
+`slot_N`. Generated factories are marked `#[must_use]`.
+
+Field names are allocated across the whole projection list so they stay valid,
+unique Rust identifiers: digit-leading selects become `n123` (no shared `s_`
+prefix), keywords gain a trailing `_` (`type` → `type_`), a named
+`select="children"` becomes `children_` when a default slot already owns
+`children`, and normalized collisions (`foo-bar` / `foo_bar`) get `_2`, `_3`, …
+suffixes on the struct field. When `host` plus slot parameters would exceed
+seven arguments, only `*_view_slots` is generated (no wide positional factory).
+
+Prefer `*_view_slots(host, Slots { … })` when every slot can share one factory
+type (same `F`). Distinct closure types still use the positional multi-arg view
+when it is generated. At seven named slots, the positional factory is omitted.
+
+### Migrating to the 3-arg factory
+
+Older 0-arg / 1-arg call sites (`|| …`, `|_| …`) do not match the generated
+signature. Update every projected factory to take three parameters:
+
+```rust
+use rangular::gpui::once_slot;
+
+// Before (no longer compiles against generated views)
+// shell_view(host, |_| label("Header").into_any_element(), children);
+
+// After: factories must be `Clone`. Rebuild cheap children in the closure, or
+// wrap a single-use owned `AnyElement` with `once_slot` (feature `gpui`).
+// Return the view (no trailing `;`) so `#[must_use]` is satisfied under
+// `RUSTFLAGS="-D warnings"`.
+fn render_shell<H: rangular::host::Host + 'static>(
+    host: &GpuiHost<H>,
+    children: gpui::AnyElement,
+) -> impl gpui::IntoElement {
+    shell_view(
+        host,
+        |_item, _index, _track| gpui::div().child("Header").into_any_element(),
+        once_slot(children),
+    )
+}
+```
+
+Shared helpers can keep the old body and adapt at the call site when every
+call rebuilds a fresh element (still `Clone`):
+
+```rust
+fn header_label() -> gpui::AnyElement {
+    label("Header").into_any_element()
+}
+
+fn render_shell<H: rangular::host::Host + 'static>(
+    host: &GpuiHost<H>,
+) -> impl gpui::IntoElement {
+    shell_view(
+        host,
+        |_item, _index, _track| header_label(),
+        |_item, _index, _track| page_body(),
+    )
+}
+```
+
+### `once_slot` for single-use native controls
+
+Reusable factories may close over state. For a GPUI Kit control that must be
+consumed once per render, enable the `gpui` feature and wrap with
+`rangular::gpui::once_slot(control)` (panics if projected twice).
+`*Slots` fields share one factory type `F`, so convert every native control to
+`AnyElement` before `once_slot` when using the slots entry:
+
+```rust
+use rangular::gpui::once_slot;
+
+// Feature `gpui` required. Both fields use the same `once_slot` factory type.
+fn render_panel<H: rangular::host::Host + 'static>(
+    host: &GpuiHost<H>,
+    native_search_field: impl gpui::IntoElement,
+    page: impl gpui::IntoElement,
+) -> impl gpui::IntoElement {
+    panel_view_slots(
+        host,
+        PanelSlots {
+            header: once_slot(native_search_field.into_any_element()),
+            children: once_slot(page.into_any_element()),
+        },
+    )
+}
+```
 
 ## CI, display, and Linux packages
 

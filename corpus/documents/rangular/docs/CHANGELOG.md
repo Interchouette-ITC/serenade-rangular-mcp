@@ -9,16 +9,87 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- GitHub Release attaches native `demo-gpui` binaries (Linux, Windows, macOS
+  arm64/x86_64) and unsigned Tauri macOS `.dmg` installers alongside the
+  existing Linux/Windows Tauri bundles.
+
+### Changed
+
+- Release desktop builders upload Actions artifacts only; `publish-desktop`
+  verifies the full inventory before Release upload, and crates.io waits on
+  that job.
+- `Release desktop` workflow_dispatch backfills a tag by building only
+  assets still missing from that GitHub Release (no redo of existing files).
+- Dev Docker image rebuild no longer triggers on `demo-tauri/**` alone.
+- Release/desktop workflows use `upload-artifact@v7` and
+  `download-artifact@v8` (Node 24 runtimes).
+- CI runs MSRV on pull requests again; workspace tests run once via
+  `cargo llvm-cov` (`test · coverage`), not a separate `make test` job.
+- macOS Tauri release builds install Homebrew LLVM so `trunk` /
+  `arborium-sysroot` can compile for `wasm32-unknown-unknown` (Apple clang
+  cannot).
+- Desktop Release assets use an explicit `rangular-demo-leptos-…` prefix
+  (alongside `rangular-demo-gpui-…`) and ship SHA-256 sidecars plus
+  `SHA256SUMS` for verification.
+
+## [1.2.0] - 2026-12-15
+
+### Added
+
 - GPUI AOT backend (`Backend::Gpui`, `GpuiHost`, SCSS → style-builder bridge)
   alongside the default Leptos path; `demo-gpui` and CI `demo-gpui` job.
   See [`GPUI.md`](GPUI.md).
 - Expanded GPUI author documentation: [`GPUI.md`](GPUI.md) (full app guide),
   [`GPUI-SCSS.md`](GPUI-SCSS.md) (style catalog), README GPUI quick start.
+- Best-effort `[style.width]` / `[style.height]` (and min/max) bindings,
+  including `%` / `vw` / `vh` / `px` / `em` / `rem` via `parse_style_length` /
+  `parse_style_em_px`; `[style.color]` / `[style.background]` via
+  `parse_style_color` (hex + CSS named colors). Digit-leading slot fields
+  use `n123` (no shared `s_` prefix). Views with more than six named slots
+  (arity over seven with `host`) emit only `*_view_slots`.
+- `[title]` → GPUI `.tooltip`; `[placeholder]` → muted placeholder text.
+- Projection factories pass `(item, index, track_key)`; named selects also
+  generate a `*Slots` struct and `*_view_slots` entry.
+- Optional `gpui` feature: `rangular::gpui::once_slot` and
+  `rangular::gpui::title_tooltip` (GPUI AOT `[title]` emit requires this feature).
+
+### Changed
+
+- GPUI optional dependency / `demo-gpui`: `gpui-kit` **1.0**.
+- GPUI `@if` emits branch elements directly (no empty wrapper `div` when false).
+- `flex: 1` / `flex: none` and two-value `gap` map to distinct GPUI builders;
+  edge borders (`border-bottom`, …) are supported; strict sheets diagnose
+  unmapped overflow/ellipsis/whitespace and unsupported pseudos (`RANG324`).
+- `rangular-build` with `Backend::Gpui` no longer writes or watches a CSS
+  bundle file.
+- Generated `*Slots` fields use select stems (`header`, `page`, …) instead of
+  a shared `slot_` prefix; positional view params stay `slot_*`.
+- Unmapped GPUI property bindings report **RANG411** instead of being dropped
+  silently. Edge border shorthands with `#hex` emit `.border_color`. Bare
+  `[style.width]` unknown units skip the length builder (not silent `px(0)`).
 
 ### Fixed
 
+- GPUI positional projection parameters use `slot_0`, `slot_1`, … (index order)
+  so digit-adjacent selects no longer trip `clippy::similar_names`. Generated
+  view factories carry `#[must_use]` for public-module Clippy. Docs match Kit 1
+  with `features = ["gpui"]`, note parent-relative `vw`/`vh`, and show
+  `once_slot` render helpers that return the view (satisfy `#[must_use]`).
+- Attribute parse recovery always advances (no hang on malformed bindings such
+  as `[foo.bar]` before `[style.*]` support).
 - Retry crates.io rate limits at the reported reset time during publication,
   with bounded attempts and waiting time.
+- Projection slot field/param names are allocated as valid unique Rust
+  identifiers (digit-leading selects, keywords, reserved `children`, and
+  normalized collisions such as `foo-bar` / `foo_bar`).
+- Unsupported GPUI `[style.*]` properties and units (e.g. `[style.opacity]`,
+  `[style.height.pt]`) report **RANG411** instead of compiling with a silent
+  no-op.
+- GPUI `[style.width.vw]` / `[style.height.vh]`, `[style.background]` /
+  `[style.background-color]`, and `[style.color.px]` (unit ignored) emit
+  builders. `parse_style_color` maps CSS named colors and 8-digit hex (no gray
+  stand-in). `parse_style_length` accepts `vw`/`vh` and rejects non-finite
+  values.
 
 ## [1.1.0] - 2026-11-17
 

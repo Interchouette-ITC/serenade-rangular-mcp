@@ -19,7 +19,9 @@ on the server (SSR), or server-rendered and hydrated in the browser.
 
 **Live:** [https://rangular.interchouette.net](https://rangular.interchouette.net)
 
-Pre-built desktop demos: **[GitHub Releases](https://github.com/Interchouette-ITC/rangular/releases)** (Linux `.deb` / AppImage, Windows NSIS). macOS not in v1.
+Pre-built desktop demos: **[GitHub Releases](https://github.com/Interchouette-ITC/rangular/releases)**
+(Tauri webview: Linux `.deb` / AppImage, Windows NSIS, unsigned macOS `.dmg`;
+native GPUI: Linux, Windows, and macOS arm64/Intel).
 
 If you know Angular component files, you will feel at home. If you know Rust,
 you keep ownership of the real logic. **[rangular](https://github.com/Interchouette-ITC/rangular)**
@@ -113,18 +115,18 @@ packages are implementation crates pulled in transitively; do not depend on
 them directly.
 
 > **Availability:** releases are on [crates.io](https://crates.io/) from
-> 1.1.0. For unreleased changes, use the git or path form shown in
-> [Use it in your project](#use-it-in-your-project).
+> 1.1.0 (GPUI backend from 1.2.0). For unreleased changes, use the git or
+> path form shown in [Use it in your project](#use-it-in-your-project).
 
 ```toml
 [dependencies]
 leptos = { version = "0.8", features = ["csr"] } # or "ssr" / "hydrate"
-rangular = "1.1.0"
+rangular = "1.2.0"
 web-sys = { version = "0.3", features = ["Event", "MouseEvent", "HtmlInputElement"] }
 wasm-bindgen = "0.2"
 
 [build-dependencies]
-rangular-build = "1.1.0"
+rangular-build = "1.2.0"
 ```
 
 `web-sys` and `wasm-bindgen` are needed only when templates bind DOM events or
@@ -154,11 +156,11 @@ window instead of Leptos. Full guide: [`GPUI.md`](GPUI.md) and
 
 ```toml
 [dependencies]
-gpui = { package = "gpui-kit", version = "0.13" }
-rangular = "1.1.0"
+gpui = { package = "gpui-kit", version = "1" }
+rangular = { version = "1.2.0", features = ["gpui"] }
 
 [build-dependencies]
-rangular-build = "1.1.0"
+rangular-build = "1.2.0"
 ```
 
 ```rust
@@ -500,16 +502,16 @@ Language details: [`SPEC.md`](SPEC.md). Fixture layout:
 
 ## Use it in your project
 
-### crates.io (from 1.1.0)
+### crates.io
 
 Use the [Quick start](#quick-start) dependencies:
 
 ```toml
 [dependencies]
-rangular = "1.1.0"
+rangular = "1.2.0"
 
 [build-dependencies]
-rangular-build = "1.1.0"
+rangular-build = "1.2.0"
 ```
 
 ### Cargo (git), for unreleased changes
@@ -571,15 +573,17 @@ Leptos + Trunk build that uses rangular components can run inside that webview
 the same way it runs in Chrome. rangular still speaks DOM / wasm, not egui /
 iced / GTK.
 
-Pre-built installers (Linux `.deb` / AppImage, Windows NSIS) ship on
+Pre-built Tauri installers (Linux `.deb` / AppImage, Windows NSIS, unsigned
+macOS `.dmg`) and native GPUI demo binaries (Linux, Windows, macOS) ship on
 **[GitHub Releases](https://github.com/Interchouette-ITC/rangular/releases)**.
-macOS is not in v1.
+For a GPU-native window (no webview), see [`GPUI.md`](GPUI.md) and
+`make demo-gpui`.
 
-Local shell (same SPA as the browser demo):
+Local Tauri shell (same SPA as the browser demo):
 
 ```bash
 make demo-tauri
-make demo-tauri-build   # Linux deb/AppImage, Windows NSIS
+make demo-tauri-build   # Linux deb/AppImage, Windows NSIS, macOS dmg
 ```
 
 Details: [`../demo-tauri/README.md`](../demo-tauri/README.md).
@@ -658,14 +662,15 @@ Shipped on `dev` (fixture-backed):
 - [x] Host-side validation helpers (`required`, length, `pattern`, `first_error`; fixtures; not NgModel)
 - [x] Facade-only consumption: generated views need only `rangular` + `rangular-build`
 - [x] Native SSR and SSR-to-browser hydration covered by tests
-- [x] crates.io publication prepared for all nine packages (1.1.0, see [`RELEASING.md`](RELEASING.md))
+- [x] crates.io publication for all nine packages (see [`RELEASING.md`](RELEASING.md))
+- [x] GPUI AOT backend (`Backend::Gpui`, `demo-gpui`, docs; from 1.2.0)
 
 Still future:
 
 - Full Angular forms / `NgModel` / reactive validators
 - Grow the subset only when fixtures land (habit stays)
 - Other emitters ([Dioxus](https://dioxuslabs.com/), [egui](https://www.egui.rs/),
-  [iced](https://iced.rs/)) remain open; GPUI is the committed second backend.
+  [iced](https://iced.rs/)) remain open.
 
 ## Docs
 

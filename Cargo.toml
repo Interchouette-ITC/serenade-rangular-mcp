@@ -33,7 +33,7 @@ axum = { version = "0.8", default-features = false, features = [
 ] }
 clap = { version = "4", features = ["derive", "env"] }
 include_dir = "0.7"
-rangular-parser = "=1.1.0"
+rangular-parser = "=1.2.0"
 rmcp = { version = "3.11.0", default-features = false, features = [
   "server",
   "macros",

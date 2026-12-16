@@ -33,6 +33,7 @@ fn main() {
         compile_panel(&components, &out_dir, dir, fn_name);
     }
 
+    emit_slot_ident_edges(&out_dir);
     emit_shell_styles(&manifest, &out_dir);
 }
 
@@ -205,6 +206,84 @@ fn emit_nav_link_active(out: &mut String, sheet: &GpuiStyleSheet) {
         out,
         "#[must_use]\npub fn demo_nav_link_active<I: gpui::Styled>(base: I) -> I {{\n    base{hover_chain}\n}}\n\n"
     );
+}
+
+/// Slot-ident edge cases: generated views must type-check under strict Clippy.
+fn emit_slot_ident_edges(out_dir: &Path) {
+    let cases: &[(&str, &str)] = &[
+        (
+            "slot_edge_header_view",
+            r#"<div><rg-content select="header"></rg-content></div>"#,
+        ),
+        (
+            "slot_edge_numeric_view",
+            r#"<div><rg-content select="123"></rg-content></div>"#,
+        ),
+        (
+            "slot_edge_keyword_view",
+            r#"<div><rg-content select="type"></rg-content></div>"#,
+        ),
+        (
+            "slot_edge_children_view",
+            r#"<div><rg-content select="children"></rg-content><rg-content></rg-content></div>"#,
+        ),
+        (
+            "slot_edge_collision_view",
+            r#"<div><rg-content select="foo-bar"></rg-content><rg-content select="foo_bar"></rg-content></div>"#,
+        ),
+        (
+            "slot_edge_three_numeric_view",
+            r#"<div>
+              <rg-content select="123"></rg-content>
+              <rg-content select="234"></rg-content>
+              <rg-content select="345"></rg-content>
+            </div>"#,
+        ),
+        // Digit-adjacent selects must not emit similar positional stems
+        // (`slot_123` / `slot_n123` / `slot_n123_2`).
+        (
+            "slot_edge_colliding_numeric_view",
+            r#"<div>
+              <rg-content select="123"></rg-content>
+              <rg-content select="n123"></rg-content>
+              <rg-content select="n123_2"></rg-content>
+            </div>"#,
+        ),
+        (
+            "slot_edge_seven_areas_view",
+            r#"<div>
+              <rg-content select="area1"></rg-content>
+              <rg-content select="area2"></rg-content>
+              <rg-content select="area3"></rg-content>
+              <rg-content select="area4"></rg-content>
+              <rg-content select="area5"></rg-content>
+              <rg-content select="area6"></rg-content>
+              <rg-content select="area7"></rg-content>
+            </div>"#,
+        ),
+        (
+            "slot_edge_bare_width_view",
+            r#"<div [style.width]="value"></div>"#,
+        ),
+        ("slot_edge_title_view", r#"<div [title]="hint">Open</div>"#),
+        (
+            "slot_edge_placeholder_view",
+            r#"<div [placeholder]="seed"></div>"#,
+        ),
+    ];
+    for (fn_name, html) in cases {
+        let aot = rangular::aot::compile_named_gpui_with_styles(
+            html,
+            &format!("slot_ident_edges/{fn_name}.html"),
+            fn_name,
+            None,
+        );
+        assert!(aot.ok(), "slot ident edge {fn_name}: {:?}", aot.issues);
+        let rs_path = out_dir.join(format!("{fn_name}.rs"));
+        std::fs::write(&rs_path, &aot.code).unwrap_or_else(|err| {
+            panic!("write {}: {err}", rs_path.display());
+        });
+    }
 }
 
 fn compile_panel(components: &Path, out_dir: &Path, dir: &str, fn_name: &str) {

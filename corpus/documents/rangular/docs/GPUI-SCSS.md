@@ -77,9 +77,15 @@ From [`gpui_style_emit.rs`](../crates/rangular-aot/src/gpui_style_emit.rs).
 | `top`, `right`, `bottom`, `left` | px/rem → `px()` |
 | `flex-direction` | row/column + reverse |
 | `align-items`, `justify-content` | flex alignment |
-| `gap` | one or two values (column gap used for two-value) |
+| `gap` | one value → `.gap`; two values → `.gap_y` / `.gap_x` (row then column) |
+| `row-gap` / `column-gap` | `.gap_y` / `.gap_x` |
+| `border-top` / `border-right` / `border-bottom` / `border-left` | width builders; `#hex` / named CSS colors also set `.border_color` (GPUI has one border color) |
 | `width`, `height`, `min-*`, `max-*` | lengths, `%` where supported |
-| `flex`, `flex-shrink`, `flex-wrap` | |
+
+Edge shorthands such as `border-bottom: 1px solid #hex` emit width and
+`.border_color` (same global border color as a full `border:` rule).
+| `flex` | `1` → `.flex_1()`; `none` → `.flex_none()`; `auto` / `initial` mapped |
+| `flex-shrink`, `flex-wrap` | |
 | `grid-template-columns` | equal columns → `grid_cols(n)`; mixed tracks → flex emulation |
 | `aspect-ratio` | square / numeric |
 
@@ -96,10 +102,10 @@ Shorthand `padding: 0.5rem 1rem` and `margin` two- to four-value forms are split
 
 | CSS property | GPUI |
 | --- | --- |
-| `background`, `background-color` | `.bg(rgb(...))` |
-| `color` | `.text_color` |
+| `background`, `background-color` | `.bg(rgb(...))` from `#hex` / CSS named colors |
+| `color` | `.text_color` from `#hex` / CSS named colors |
 | `opacity` | `.opacity` |
-| `border`, `border-width`, `border-color` | `.border_*` |
+| `border`, `border-width`, `border-color` | `.border_*`; edge shorthands with `#hex` / named colors also set `.border_color` |
 | `border-radius` | `.rounded` / `.rounded_full` |
 | `font-size` | `.text_size(px)` or `.text_base` |
 | `font-weight` | `FontWeight::*` |
@@ -108,13 +114,13 @@ Shorthand `padding: 0.5rem 1rem` and `margin` two- to four-value forms are split
 
 ### Accepted in IR but no fluent emit (yet)
 
-These are stored but `decl_tokens` returns an empty chain (no diagnostic in
-best-effort mode):
+`overflow`, `overflow-x`, `overflow-y`, `white-space`, `text-overflow`,
+`text-transform`, `pointer-events`, `object-fit`: stored in the IR; strict sheets
+report **RANG324** (no silent no-op). Best-effort sheets skip that diagnostic.
 
-`z-index`, `overflow`, `overflow-x`, `overflow-y`, `white-space`,
-`text-overflow`, `text-transform`, `pointer-events`, `object-fit`
-
-`z-index` can still affect deferred priority via `z_index_priority` in the emitter.
+`z-index` is applied via `gpui::deferred` / `z_index_priority` (not a fluent
+chain token). Pseudos such as `:hover` are parsed but not emitted; strict
+compile reports **RANG324**.
 
 ### Unsupported
 
