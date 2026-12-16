@@ -7,8 +7,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.2.1] - 2026-12-16
+
 ### Added
 
+- GPUI AOT emits `:hover`, `:active`, and `:focus` refinements; lowers
+  `<button>` / `<switch>` to gpui-kit controls via `rangular::gpui::kit::…`;
+  routes bound `[title]` and Kit-control `title` / `[title]` through
+  `title_tooltip` (Kit controls use a wrapper `div`); and adds
+  `rangular::gpui::on_action` so handlers receive `Window` / `App` (replaces
+  `Host::call` for those generated handlers; no gpui-kit dep on `rangular-aot`
+  / Leptos builds). GPUI also honors `[id]="…"` (host string, track-suffixed
+  inside `@for`) so repeated controls keep distinct tooltip and hover state.
 - GitHub Release attaches native `demo-gpui` binaries (Linux, Windows, macOS
   arm64/x86_64) and unsigned Tauri macOS `.dmg` installers alongside the
   existing Linux/Windows Tauri bundles.
@@ -31,6 +41,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Desktop Release assets use an explicit `rangular-demo-leptos-…` prefix
   (alongside `rangular-demo-gpui-…`) and ship SHA-256 sidecars plus
   `SHA256SUMS` for verification.
+
+### Fixed
+
+- Bound-class `:hover` / `:active` / `:focus` no longer emit
+  `StyleRefinement::when` (invalid GPUI). Flags fold with `if` inside one
+  pseudo setter, without a trailing `let`/`return` that forced consumers to
+  `allow(clippy::let_and_return)`.
 
 ## [1.2.0] - 2026-12-15
 

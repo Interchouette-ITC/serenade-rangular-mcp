@@ -4,7 +4,7 @@ resolver = "3"
 
 [package]
 name = "serenade-rangular-mcp"
-version = "1.1.0"
+version = "1.1.1"
 edition = "2024"
 rust-version = "1.100"
 description = "Source-backed Serenade and Rangular documentation MCP"
@@ -33,7 +33,7 @@ axum = { version = "0.8", default-features = false, features = [
 ] }
 clap = { version = "4", features = ["derive", "env"] }
 include_dir = "0.7"
-rangular-parser = "=1.2.0"
+rangular-parser = "=1.2.1"
 rmcp = { version = "3.11.0", default-features = false, features = [
   "server",
   "macros",
