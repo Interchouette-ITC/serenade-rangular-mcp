@@ -15,6 +15,7 @@ pub enum CodingTask {
     Ssg,
     Universal,
     RangularComponent,
+    RangularGpui,
     RangularSerenade,
 }
 
@@ -107,8 +108,30 @@ const fn details(task: CodingTask) -> GuideDetails {
             ],
         ),
         CodingTask::RangularComponent => rangular_details(false),
+        CodingTask::RangularGpui => rangular_gpui_details(),
         CodingTask::RangularSerenade => rangular_details(true),
     }
+}
+
+const fn rangular_gpui_details() -> GuideDetails {
+    (
+        &["rangular"],
+        "Build a native GPUI application with rangular AOT from Angular-shaped templates.",
+        &[
+            "Add gpui-kit as the gpui dependency (see demo-gpui/Cargo.toml) and rangular plus rangular-build.",
+            "In build.rs set rangular_build::Config::backend(Backend::Gpui); component SCSS becomes GPUI builders, not a CSS bundle.",
+            "Implement rangular::host::Host, wrap with rangular::aot::GpuiHost, bind_entity_id, and include! generated views with use gpui::prelude::*.",
+            "Compile SCSS with rangular::css::compile_scss_to_gpui_best_effort when sheets are shared with the web demo; see GPUI-SCSS.md.",
+            "Run make demo-gpui-check locally; interactive make demo-gpui-software needs a display and Mesa for software GPU.",
+        ],
+        &[
+            "rangular/docs/GPUI.md",
+            "rangular/docs/GPUI-SCSS.md",
+            "rangular/demo-gpui/README.md",
+            "rangular/demo-gpui/src/app/root.rs",
+            "rangular/demo-gpui/src/components/item_list/mod.rs",
+        ],
+    )
 }
 
 const fn rangular_details(combined: bool) -> GuideDetails {

@@ -123,12 +123,23 @@ fn include_source(product: &str, path: &str) -> bool {
     };
     let example = match product {
         "serenade" => path.starts_with("examples/"),
-        "rangular" => path.starts_with("demo-leptos/") || path.starts_with("demo-tauri/"),
+        "rangular" => {
+            path.starts_with("demo-leptos/")
+                || path.starts_with("demo-tauri/")
+                || path.starts_with("demo-gpui/")
+        }
         _ => false,
     };
     let generated_example = example
         && source_path.components().any(|component| {
-            matches!(component, Component::Normal(name) if matches!(name.to_str(), Some("dist" | "target" | "node_modules")))
+            matches!(
+                component,
+                Component::Normal(name)
+                    if matches!(
+                        name.to_str(),
+                        Some("dist" | "target" | "node_modules" | "gen")
+                    )
+            )
         });
     (markdown && (documentation || crate_readme))
         || (example
@@ -226,6 +237,91 @@ struct Inventory {
     contents: BTreeMap<String, Vec<u8>>,
 }
 
+fn ingest_source_file(
+    product: &str,
+    path: &str,
+    data: Vec<u8>,
+    inventory: &mut Inventory,
+) -> anyhow::Result<()> {
+    let text = std::str::from_utf8(&data).with_context(|| format!("{path} is not UTF-8"))?;
+    validate_source(product, path, text)?;
+    let title = text
+        .lines()
+        .find_map(|line| line.strip_prefix("# "))
+        .unwrap_or_else(|| {
+            Path::new(path)
+                .file_name()
+                .and_then(|s| s.to_str())
+                .unwrap_or(path)
+        })
+        .trim();
+    let corpus_path = path
+        .strip_prefix("docs/astro/src/content/docs/")
+        .map_or_else(|| path.to_owned(), |relative| format!("guides/{relative}"));
+    let id = format!("{product}/{corpus_path}");
+    let hash = Sha256::digest(&data)
+        .iter()
+        .fold(String::with_capacity(64), |mut output, byte| {
+            write!(output, "{byte:02x}").expect("writing to a string cannot fail");
+            output
+        });
+    inventory
+        .documents
+        .retain(|item| item["id"].as_str() != Some(id.as_str()));
+    inventory.documents.push(json!({
+        "id": id,
+        "product": product,
+        "path": path,
+        "title": title,
+        "sha256": hash
+    }));
+    inventory.contents.insert(id, data);
+    Ok(())
+}
+
+fn overlay_local_tree(product: &str, root: &Path, inventory: &mut Inventory) -> anyhow::Result<()> {
+    fn walk(
+        product: &str,
+        root: &Path,
+        relative: &Path,
+        inventory: &mut Inventory,
+    ) -> anyhow::Result<()> {
+        for entry in fs::read_dir(root.join(relative))
+            .with_context(|| format!("read {}", relative.display()))?
+        {
+            let entry = entry?;
+            let file_name = entry.file_name();
+            let file_name = file_name.to_string_lossy();
+            if matches!(
+                file_name.as_ref(),
+                "target" | "node_modules" | "dist" | ".git" | ".cursor"
+            ) {
+                continue;
+            }
+            let path = relative.join(file_name.as_ref());
+            if entry.file_type()?.is_dir() {
+                walk(product, root, &path, inventory)?;
+                continue;
+            }
+            let path = path
+                .to_str()
+                .with_context(|| format!("non-UTF-8 path under {}", root.display()))?;
+            if !include_source(product, path) {
+                continue;
+            }
+            let data = fs::read(root.join(path)).with_context(|| format!("read {path}"))?;
+            ingest_source_file(product, path, data, inventory)?;
+        }
+        Ok(())
+    }
+    for prefix in ["docs", "crates", "demo-gpui", "demo-leptos", "demo-tauri"] {
+        if root.join(prefix).is_dir() {
+            walk(product, root, Path::new(prefix), inventory)?;
+        }
+    }
+    Ok(())
+}
+
 fn refresh_product(
     product: &str,
     repository: &str,
@@ -268,37 +364,7 @@ fn refresh_product(
         }
         let mut data = Vec::new();
         item.read_to_end(&mut data)?;
-        let text = std::str::from_utf8(&data).with_context(|| format!("{path} is not UTF-8"))?;
-        validate_source(product, path, text)?;
-        let title = text
-            .lines()
-            .find_map(|line| line.strip_prefix("# "))
-            .unwrap_or_else(|| {
-                Path::new(path)
-                    .file_name()
-                    .and_then(|s| s.to_str())
-                    .unwrap_or(path)
-            })
-            .trim();
-        let corpus_path = path
-            .strip_prefix("docs/astro/src/content/docs/")
-            .map_or_else(|| path.to_owned(), |relative| format!("guides/{relative}"));
-        let id = format!("{product}/{corpus_path}");
-        let hash =
-            Sha256::digest(&data)
-                .iter()
-                .fold(String::with_capacity(64), |mut output, byte| {
-                    write!(output, "{byte:02x}").expect("writing to a string cannot fail");
-                    output
-                });
-        inventory.documents.push(json!({
-            "id": id,
-            "product": product,
-            "path": path,
-            "title": title,
-            "sha256": hash
-        }));
-        inventory.contents.insert(id, data);
+        ingest_source_file(product, path, data, inventory)?;
     }
     ensure!(
         inventory.documents.len() > before,
@@ -347,6 +413,24 @@ fn main() -> anyhow::Result<()> {
     let mut inventory = Inventory::default();
     refresh_product("serenade", "Serenade", &serenade, &mut inventory)?;
     refresh_product("rangular", "rangular", &rangular, &mut inventory)?;
+    if let Ok(local) = std::env::var("RANGULAR_LOCAL_ROOT") {
+        let local_root = Path::new(&local);
+        ensure!(
+            local_root.is_dir(),
+            "RANGULAR_LOCAL_ROOT is not a directory"
+        );
+        overlay_local_tree("rangular", local_root, &mut inventory)?;
+    }
+    for required in [
+        "rangular/docs/GPUI.md",
+        "rangular/docs/GPUI-SCSS.md",
+        "rangular/demo-gpui/README.md",
+    ] {
+        ensure!(
+            inventory.contents.contains_key(required),
+            "missing required corpus document {required} after refresh"
+        );
+    }
     update_parser(root, version)?;
     check_published_sources(root, &parser_release.revision, version)?;
     let Inventory {
@@ -368,8 +452,14 @@ fn main() -> anyhow::Result<()> {
                 .context("missing previous document ID")?;
             ensure!(safe_path(id), "unsafe old document path: {id}");
             if !contents.contains_key(id) {
-                fs::remove_file(output.join(id))
-                    .with_context(|| format!("remove obsolete {id}"))?;
+                let path = output.join(id);
+                match fs::remove_file(&path) {
+                    Ok(()) => {}
+                    Err(error) if error.kind() == std::io::ErrorKind::NotFound => {}
+                    Err(error) => {
+                        return Err(error).with_context(|| format!("remove obsolete {id}"));
+                    }
+                }
             }
         }
     }
@@ -395,7 +485,10 @@ fn main() -> anyhow::Result<()> {
 
 #[cfg(test)]
 mod tests {
-    use super::{include_source, is_example_manifest, update_parser, validate_source};
+    use super::{
+        Inventory, include_source, ingest_source_file, is_example_manifest, overlay_local_tree,
+        update_parser, validate_source,
+    };
     use std::{fs, path::Path};
 
     #[test]
@@ -443,12 +536,16 @@ mod tests {
             ("serenade", "docs-dev/FORMS.md"),
             ("serenade", "crates/serenade-form/README.md"),
             ("rangular", "docs/SPEC.md"),
+            ("rangular", "docs/GPUI.md"),
+            ("rangular", "demo-gpui/src/app/root.rs"),
             ("rangular", "crates/rangular-build/README.md"),
         ] {
             assert!(include_source(product, path), "{product}: {path}");
         }
         assert!(!include_source("serenade", "docs/astro/package.json"));
         assert!(!include_source("rangular", "demo-leptos/Cargo.toml"));
+        assert!(!include_source("rangular", "demo-gpui/Cargo.toml"));
+        assert!(include_source("rangular", "docs/GPUI-SCSS.md"));
     }
 
     #[test]
@@ -491,6 +588,7 @@ mod tests {
             "examples/demo-monorepo/apps/demo-spa/dist/index.html",
             "examples/demo-html/target/generated.rs",
             "demo-leptos/node_modules/dependency/index.js",
+            "demo-tauri/src/gen/schemas/desktop-schema.json",
         ] {
             let product = if path.starts_with("examples/") {
                 "serenade"
@@ -534,6 +632,112 @@ mod tests {
             Some(format!("={version}").as_str())
         );
         assert!(project.path().join("Cargo.lock").exists());
+        Ok(())
+    }
+
+    #[test]
+    fn ingest_source_file_records_title_hash_and_astro_guide_id() -> anyhow::Result<()> {
+        let mut inventory = Inventory::default();
+        let headed = b"# Spec\nbody\n".to_vec();
+        ingest_source_file("rangular", "docs/SPEC.md", headed.clone(), &mut inventory)?;
+        assert_eq!(inventory.documents.len(), 1);
+        assert_eq!(inventory.documents[0]["id"], "rangular/docs/SPEC.md");
+        assert_eq!(inventory.documents[0]["title"], "Spec");
+        assert_eq!(
+            inventory.contents.get("rangular/docs/SPEC.md"),
+            Some(&headed)
+        );
+
+        let untitled = b"fn main() {}\n".to_vec();
+        ingest_source_file(
+            "rangular",
+            "demo-gpui/src/main.rs",
+            untitled,
+            &mut inventory,
+        )?;
+        assert_eq!(
+            inventory.documents[1]["id"],
+            "rangular/demo-gpui/src/main.rs"
+        );
+        assert_eq!(inventory.documents[1]["title"], "main.rs");
+
+        let guide =
+            b"# Agent\ncargo install --locked serenade-rangular-mcp http://127.0.0.1:8765/`\n"
+                .to_vec();
+        ingest_source_file(
+            "serenade",
+            "docs/astro/src/content/docs/how-to/agent-mcp.md",
+            guide,
+            &mut inventory,
+        )?;
+        assert_eq!(
+            inventory.documents[2]["id"],
+            "serenade/guides/how-to/agent-mcp.md"
+        );
+        assert_eq!(inventory.documents[2]["title"], "Agent");
+
+        ingest_source_file(
+            "rangular",
+            "docs/SPEC.md",
+            b"# Spec v2\n".to_vec(),
+            &mut inventory,
+        )?;
+        let specs: Vec<_> = inventory
+            .documents
+            .iter()
+            .filter(|item| item["id"] == "rangular/docs/SPEC.md")
+            .collect();
+        assert_eq!(specs.len(), 1);
+        assert_eq!(specs[0]["title"], "Spec v2");
+        Ok(())
+    }
+
+    #[test]
+    fn ingest_source_file_rejects_invalid_utf8_and_stale_agent_guide() {
+        let mut inventory = Inventory::default();
+        assert!(
+            ingest_source_file("rangular", "docs/SPEC.md", vec![0xff], &mut inventory).is_err()
+        );
+        assert!(
+            ingest_source_file(
+                "serenade",
+                "docs/astro/src/content/docs/how-to/agent-mcp.md",
+                b"# Bad\ncargo install --locked --path /checkout\n".to_vec(),
+                &mut inventory,
+            )
+            .is_err()
+        );
+    }
+
+    #[test]
+    fn overlay_local_tree_ingests_docs_and_skips_noise() -> anyhow::Result<()> {
+        let root = tempfile::tempdir()?;
+        fs::create_dir_all(root.path().join("docs"))?;
+        fs::create_dir_all(root.path().join("demo-gpui/src"))?;
+        fs::create_dir_all(root.path().join("demo-gpui/target"))?;
+        fs::create_dir_all(root.path().join("crates/rangular/src"))?;
+        fs::write(root.path().join("docs/GPUI.md"), "# GPUI\n")?;
+        fs::write(root.path().join("docs/CODE_OF_CONDUCT.md"), "# Skip\n")?;
+        fs::write(root.path().join("demo-gpui/README.md"), "# Demo\n")?;
+        fs::write(root.path().join("demo-gpui/src/lib.rs"), "pub fn x() {}\n")?;
+        fs::write(root.path().join("demo-gpui/Cargo.toml"), "[package]\n")?;
+        fs::write(root.path().join("demo-gpui/target/out.rs"), "ignored\n")?;
+        fs::write(root.path().join("crates/rangular/README.md"), "# Crate\n")?;
+
+        let mut inventory = Inventory::default();
+        overlay_local_tree("rangular", root.path(), &mut inventory)?;
+        let ids: Vec<_> = inventory
+            .documents
+            .iter()
+            .map(|item| item["id"].as_str().unwrap().to_owned())
+            .collect();
+        assert!(ids.contains(&"rangular/docs/GPUI.md".to_owned()));
+        assert!(ids.contains(&"rangular/demo-gpui/README.md".to_owned()));
+        assert!(ids.contains(&"rangular/demo-gpui/src/lib.rs".to_owned()));
+        assert!(ids.contains(&"rangular/crates/rangular/README.md".to_owned()));
+        assert!(!ids.iter().any(|id| id.contains("CODE_OF_CONDUCT")));
+        assert!(!ids.iter().any(|id| id.contains("Cargo.toml")));
+        assert!(!ids.iter().any(|id| id.contains("target/")));
         Ok(())
     }
 }

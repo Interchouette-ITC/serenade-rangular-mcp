@@ -186,11 +186,18 @@ pub fn content<'a>(
     };
     let body = &source[start..end];
     let oversized = body.len() > MAX_CONTENT;
-    let (markdown, next_offset) = chunk(body, offset)?;
-    let contained = headings
+    let contained: Vec<_> = headings
         .into_iter()
         .filter(|heading| heading.start >= start && heading.start < end)
         .collect();
+    // Oversized markdown with headings returns section IDs only. Plain sources
+    // (for example large `.rs` examples) have no headings, so start paging.
+    let page_from = if offset.is_none() && oversized && contained.is_empty() {
+        Some(0)
+    } else {
+        offset
+    };
+    let (markdown, next_offset) = chunk(body, page_from)?;
     Ok(DocumentContent {
         document: entry(document),
         markdown,
@@ -270,6 +277,12 @@ mod tests {
     }
 
     #[test]
+    fn gpui_guides_are_embedded() {
+        find("rangular/docs/GPUI.md").expect("GPUI guide");
+        find("rangular/docs/GPUI-SCSS.md").expect("GPUI SCSS catalog");
+    }
+
+    #[test]
     fn example_manifests_with_workspace_dependencies_are_not_embedded() {
         assert!(manifest().documents.iter().all(|doc| {
             !(doc.path.starts_with("examples/") || doc.path.starts_with("demo-"))
@@ -289,5 +302,16 @@ mod tests {
         assert_eq!(end, None);
         assert!(chunk(&body, Some(next + 1)).is_err());
         assert!(chunk(&body, Some(body.len() + 1)).is_err());
+    }
+
+    #[test]
+    fn oversized_headingless_source_starts_paging() {
+        let doc = find("serenade/examples/demo-html/src/app.rs").expect("demo-html app");
+        assert!(text(doc).len() > MAX_CONTENT);
+        let page = content(doc, None, None).expect("first page");
+        assert!(page.oversized);
+        assert!(page.sections.is_empty());
+        assert!(page.markdown.is_some_and(|text| !text.is_empty()));
+        assert!(page.next_offset.is_some());
     }
 }

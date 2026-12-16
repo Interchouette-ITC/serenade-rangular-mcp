@@ -1,7 +1,8 @@
 # rangular
 
-Angular-shaped HTML/SCSS templates for [Leptos](https://leptos.dev/): browser
-CSR, native SSR, and SSR with browser hydration.
+Angular-shaped HTML/SCSS templates for [Leptos](https://leptos.dev/) (browser
+CSR, SSR, hydration) and for [GPUI](https://gpui.rs) native windows via
+`Backend::Gpui`. See [`docs/GPUI.md`](../../docs/GPUI.md).
 
 `rangular` is the public entry point. Applications depend on it plus the
 [`rangular-build`](https://crates.io/crates/rangular-build) build helper; the
@@ -11,9 +12,9 @@ modules:
 | Module              | Contents                                                      |
 | ------------------- | ------------------------------------------------------------- |
 | `rangular::host`    | `Host`, `HostError`, `Value`, `EventPayload`, validators      |
-| `rangular::aot`     | `HostCell` for generated views; `compile_named` for custom builds |
+| `rangular::aot`     | `HostCell` / `GpuiHost`; `Backend`, `compile_named*` for custom builds |
 | `rangular::expr`    | Expressions and `PipeRegistry`                                |
-| `rangular::css`     | `compile_scss`, `encapsulate`                                 |
+| `rangular::css`     | `compile_scss`, `compile_scss_to_gpui*`, `encapsulate`        |
 | `rangular::macros`  | `rangular_template!`                                          |
 | `rangular::parser`  | Template parser and diagnostics                               |
 | `rangular::runtime` | Runtime interpreter for tests and tooling                     |
@@ -29,12 +30,12 @@ Generated views reference Rangular only through `rangular::…` paths.
 ```toml
 [dependencies]
 leptos = { version = "0.8", features = ["csr"] } # "ssr" on the server, "hydrate" in the browser
-rangular = "1.1.0"
+rangular = "1.2.0"
 # Needed because generated event handlers name `web_sys::MouseEvent` and friends.
 web-sys = { version = "0.3", features = ["Event", "MouseEvent"] }
 
 [build-dependencies]
-rangular-build = "1.1.0"
+rangular-build = "1.2.0"
 ```
 
 `build.rs`:

@@ -6,6 +6,21 @@ and the project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.
 
 ## [Unreleased]
 
+## [1.1.0]
+
+### Added
+
+- Embed rangular GPUI guides (`docs/GPUI.md`, `docs/GPUI-SCSS.md`), `demo-gpui`
+  sources, and a `rangular_gpui` coding guide.
+- Page oversized heading-less corpus sources so large examples stay readable.
+
+### Changed
+
+- Refresh the embedded corpus from current Serenade and rangular `dev` trees.
+- Pin template validation to crates.io `rangular-parser` **1.2.0**.
+
+## [1.0.1]
+
 ### Changed
 
 - Move the Streamable HTTP endpoint from `/mcp` to `/`.

@@ -37,6 +37,8 @@ after a successful `dev` push.
 
 Use English for documentation and keep source revisions and hashes accurate.
 See [README.md](README.md) for corpus refresh and [RELEASING.md](RELEASING.md)
-for release preparation. Report security issues as described in
+for release preparation. After rangular GPUI guides exist on GitHub `dev`,
+`make refresh-docs` picks up `docs/GPUI.md`, `docs/GPUI-SCSS.md`, and
+`demo-gpui/` with the other rangular examples. Report security issues as described in
 [SECURITY.md](SECURITY.md); community standards are in
 [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md).

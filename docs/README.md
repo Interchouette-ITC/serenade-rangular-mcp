@@ -96,7 +96,8 @@ Agents can use the stdio actions for scaffolding and Cargo tasks, or run the
 existing `serenade` CLI, `serenade-trunk` and Cargo themselves under their
 normal permissions.
 The corpus includes text source, configuration and guides for the Serenade
-HTML, SPA, SSG and Universal examples and the Rangular Leptos and Tauri demos.
+HTML, SPA, SSG and Universal examples and the Rangular Leptos, Tauri and GPUI
+demos, plus `docs/GPUI.md` and `docs/GPUI-SCSS.md`.
 Example Cargo manifests and binary assets are not embedded. Use the original
 repository links returned with results to obtain complete runnable projects;
 these examples depend on their source workspaces. For a standalone application,
